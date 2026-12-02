@@ -199,7 +199,7 @@ struct TogetherPanel: View {
         }
     }
 
-    private static func words(for error: MeleteError) -> String {
+    static func words(for error: MeleteError) -> String {
         switch error {
         case .notFound: "There's no watch party with that code."
         case .forbidden: "This account can't watch what that party is playing."

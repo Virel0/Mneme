@@ -72,22 +72,26 @@ struct WatchPartiesRow: View {
     }
 
     private func enter(_ lasting: Party) {
-        note = nil
-        if let words = Self.cannotEnter(lasting) {
-            note = words
-            return
-        }
+        note = Self.cannotEnter(lasting)
+        guard note == nil else { return }
         isWorking = true
         Task {
-            defer { isWorking = false }
-            do throws(MeleteError) {
-                try await parties.enter(lasting)
-                if let party = parties.party, let target = PlayTarget(party: party) {
-                    router.play(target)
-                }
-            } catch {
-                note = Self.words(for: error)
+            note = await Self.enter(lasting, parties: parties, router: router)
+            isWorking = false
+        }
+    }
+
+    /// Into the party and on to what it plays; what went wrong, if
+    /// something did.
+    static func enter(_ lasting: Party, parties: WatchParties, router: Router) async -> String? {
+        do throws(MeleteError) {
+            try await parties.enter(lasting)
+            if let party = parties.party, let target = PlayTarget(party: party) {
+                router.play(target)
             }
+            return nil
+        } catch {
+            return words(for: error)
         }
     }
 
@@ -117,12 +121,13 @@ struct WatchPartiesRow: View {
 struct PartyCard: View {
 
     let party: Party
+    var width = PartyCard.rowWidth
 
-    static let width = RowLayout.baseWidth(columns: RowLayout.defaultColumns(for: .landscape))
+    static let rowWidth = RowLayout.baseWidth(columns: RowLayout.defaultColumns(for: .landscape))
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ArtworkImage(ArtworkSlot(path: picture?.path, kind: picture?.kind, width: Self.width)) {
+        VStack(alignment: .leading, spacing: Metrics.spacing) {
+            ArtworkImage(ArtworkSlot(path: picture?.path, kind: picture?.kind, width: width)) {
                 ZStack {
                     Color(white: 0.12)
                     Image(systemName: "person.3.fill")
@@ -130,18 +135,18 @@ struct PartyCard: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .frame(width: Self.width, height: Self.width * 9 / 16)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .frame(width: width, height: width * 9 / 16)
+            .clipShape(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
             .overlay(alignment: .topLeading) {
                 if party.session != nil {
                     BadgeChip(kind: .open, title: "Open Now")
-                        .padding(12)
+                        .padding(Metrics.badgeInset)
                 }
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(party.name)
-                    .font(.footnote.weight(.semibold))
+                    .font(Metrics.name)
                 Text(Self.pickUp(party.place))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -150,8 +155,24 @@ struct PartyCard: View {
                     .foregroundStyle(.secondary)
             }
             .lineLimit(1)
-            .frame(width: Self.width, alignment: .leading)
+            .frame(width: width, alignment: .leading)
         }
+        .accessibilityElement(children: .combine)
+    }
+
+    private enum Metrics {
+        #if os(tvOS)
+        static let spacing: CGFloat = 10
+        static let radius: CGFloat = 12
+        static let badgeInset: CGFloat = 12
+        static let name = Font.footnote.weight(.semibold)
+        #else
+        // As a wide tile on Home (`TouchTile`).
+        static let spacing: CGFloat = 6
+        static let radius: CGFloat = 10
+        static let badgeInset: CGFloat = 6
+        static let name = Font.subheadline.weight(.semibold)
+        #endif
     }
 
     private var picture: (path: String, kind: ArtworkKind)? {

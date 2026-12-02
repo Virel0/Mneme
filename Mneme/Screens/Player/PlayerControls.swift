@@ -267,24 +267,47 @@ struct PartyUpNextLabel: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { _ in
-            HStack(spacing: 20) {
+            HStack(spacing: Metrics.spacing) {
                 Image(systemName: "person.2.fill")
-                    .font(.system(size: 26, weight: .bold))
-                VStack(alignment: .leading, spacing: 6) {
+                    .font(.system(size: Metrics.glyph, weight: .bold))
+                VStack(alignment: .leading, spacing: Metrics.lineSpacing) {
                     Text(heading)
                         .font(.headline)
                     Text(upNext.title)
-                        .font(.callout)
+                        .font(Metrics.title)
                         .opacity(0.75)
                         .lineLimit(1)
                 }
             }
-            .padding(.horizontal, 32)
-            .padding(.vertical, 22)
-            .frame(width: 580, alignment: .leading)
+            .padding(.horizontal, Metrics.horizontal)
+            .padding(.vertical, Metrics.vertical)
+            .frame(width: Metrics.width, alignment: .leading)
             .foregroundStyle(.white)
-            .background(Color.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Color.black.opacity(0.7), in: RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
+            .accessibilityElement(children: .combine)
         }
+    }
+
+    private enum Metrics {
+        #if os(tvOS)
+        static let spacing: CGFloat = 20
+        static let glyph: CGFloat = 26
+        static let lineSpacing: CGFloat = 6
+        static let title = Font.callout
+        static let horizontal: CGFloat = 32
+        static let vertical: CGFloat = 22
+        static let width: CGFloat = 580
+        static let radius: CGFloat = 20
+        #else
+        static let spacing: CGFloat = 12
+        static let glyph: CGFloat = 17
+        static let lineSpacing: CGFloat = 2
+        static let title = Font.footnote
+        static let horizontal: CGFloat = 16
+        static let vertical: CGFloat = 10
+        static let width: CGFloat = 280
+        static let radius: CGFloat = 14
+        #endif
     }
 
     /// The count holds while the party is paused.

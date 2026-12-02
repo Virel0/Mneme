@@ -84,16 +84,12 @@ struct TouchWatchPage: View {
                 TouchHero(picks: sections.picks)
             }
 
-            ForEach(sections.rows) { row in
-                TouchTileRow(
-                    title: row.title,
-                    items: row.items,
-                    shape: row.shape,
-                    open: { select($0, in: row) },
-                    goToTitle: row.shape == .landscape ? { router.open($0) } : nil,
-                    loops: true
-                )
+            // Watch parties after the first row, Continue Watching.
+            ForEach(sections.rows.prefix(1)) { tileRow($0) }
+            if kind == .home {
+                TouchWatchPartiesRow()
             }
+            ForEach(sections.rows.dropFirst()) { tileRow($0) }
 
             if kind == .movies {
                 TouchCollectionsRow()
@@ -105,6 +101,17 @@ struct TouchWatchPage: View {
                     .id(kind)
             }
         }
+    }
+
+    private func tileRow(_ row: WatchSections.Row) -> some View {
+        TouchTileRow(
+            title: row.title,
+            items: row.items,
+            shape: row.shape,
+            open: { select($0, in: row) },
+            goToTitle: row.shape == .landscape ? { router.open($0) } : nil,
+            loops: true
+        )
     }
 
     /// A wide tile plays what it is about; a poster opens its title.
