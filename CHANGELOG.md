@@ -8,6 +8,29 @@ commit.
 
 ## [Unreleased]
 
+## [1.0 build 20] - 2026-12-02
+
+### Added
+- Collections: a film that belongs to one shows a row for it on its page, ending in a card that
+  opens the whole collection. Movies has a Collections row, and All Collections lists every one.
+  A collection's page says how many of its titles are in the library, and the rest can be
+  requested from it.
+- Filler marks on long anime: episodes Melete's filler data marks show "Filler", "Part Filler"
+  or "Anime Canon" beside their length and date, with the data's credit under the season.
+- Watch Together on Apple TV: start a party or join one with its code from Together in the
+  player. Everyone in it plays, pauses and seeks together, and the party waits for anyone
+  still loading.
+- Away From Home, in Settings when Melete's tunnel is on: Mneme sets up its own VPN to Melete,
+  used only for Melete and only when away from the home network, so no other VPN app is needed.
+- Requests that no one is sharing say so.
+
+### Changed
+- Automatic skipping leaves a new intro alone and offers its Skip button instead.
+- The heroes on Movies, Shows and Anime hold 12 picks, as Home's does.
+
+### Fixed
+- Subtitles turned on during an episode stay on for the next one.
+
 ## [1.0 build 19] - 2026-11-09
 
 ### Added
