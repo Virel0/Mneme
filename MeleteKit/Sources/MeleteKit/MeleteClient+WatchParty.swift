@@ -93,6 +93,12 @@ public extension MeleteClient {
         try await send(Endpoint(.patch, "api/v1/parties/\(id)", json: PartyName(name: name)))
     }
 
+    /// Its owner's alone. While it's on, the party's up next, and the next
+    /// episode its host's player offers, pass over filler.
+    func setPartySkipFiller(_ id: Int, _ skipFiller: Bool) async throws(MeleteError) -> PartyDetail {
+        try await send(Endpoint(.put, "api/v1/parties/\(id)/skip-filler", json: SkipFillerState(skipFiller: skipFiller)))
+    }
+
     /// Its owner's alone.
     func deleteParty(_ id: Int) async throws(MeleteError) {
         _ = try await send(Endpoint<NoContent>(.delete, "api/v1/parties/\(id)"))

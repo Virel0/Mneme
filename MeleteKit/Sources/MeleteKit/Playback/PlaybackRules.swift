@@ -88,9 +88,16 @@ public enum EpisodeOrder {
     /// The episode after `episode` of `season`, with a file on disk: later in
     /// the season, else the next season in play order (Specials last).
     /// Specials themselves have no "next": they are watched one by one.
-    public static func next(after episode: Int, in season: Season, seasons: [SeasonSummary]) -> NextEpisode {
+    /// Skipping filler passes over episodes marked filler, as Melete's Skip
+    /// filler does; mixed, anime canon and unmarked episodes are story.
+    public static func next(
+        after episode: Int,
+        in season: Season,
+        seasons: [SeasonSummary],
+        skippingFiller: Bool = false
+    ) -> NextEpisode {
         if let later = season.episodes
-            .filter({ $0.episode > episode && !$0.files.isEmpty })
+            .filter({ $0.episode > episode && plays($0, skippingFiller: skippingFiller) })
             .min(by: { $0.episode < $1.episode })
         {
             return .inSeason(later)
@@ -103,6 +110,18 @@ public enum EpisodeOrder {
             .map(\.season)
             .min()
         return following.map { .firstOf(season: $0) } ?? .none
+    }
+
+    /// The first episode of a season that would play next: on disk, and
+    /// not filler when skipping it.
+    public static func first(in season: Season, skippingFiller: Bool = false) -> Episode? {
+        season.episodes
+            .filter { plays($0, skippingFiller: skippingFiller) }
+            .min(by: { $0.episode < $1.episode })
+    }
+
+    private static func plays(_ episode: Episode, skippingFiller: Bool) -> Bool {
+        !episode.files.isEmpty && !(skippingFiller && episode.fillerMark == .filler)
     }
 }
 

@@ -118,6 +118,16 @@ public extension MeleteClient {
         try await send(Endpoint(isFavourite ? .put : .delete, "api/v1/me/favourites/\(kind.pathComponent)/\(id)"))
     }
 
+    /// This account's Skip filler for a series. A Melete without it answers
+    /// `.notFound`.
+    func skipFiller(series id: Int) async throws(MeleteError) -> SkipFillerState {
+        try await send(Endpoint(.get, "api/v1/me/skip-filler/series/\(id)"))
+    }
+
+    func setSkipFiller(series id: Int, _ skipFiller: Bool) async throws(MeleteError) -> SkipFillerState {
+        try await send(Endpoint(.put, "api/v1/me/skip-filler/series/\(id)", json: SkipFillerState(skipFiller: skipFiller)))
+    }
+
     private func listQuery(_ query: String?, _ genre: String?, _ sort: ListSort, _ limit: Int, _ offset: Int) -> [URLQueryItem] {
         var items = [
             URLQueryItem(name: "sort", value: sort.rawValue),

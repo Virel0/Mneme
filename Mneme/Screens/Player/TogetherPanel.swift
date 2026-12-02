@@ -146,6 +146,7 @@ struct TogetherPanel: View {
         if let lasting = party.party {
             Text(lasting.name)
                 .font(.headline)
+            skipFiller(lasting)
         }
         VStack(alignment: .leading, spacing: 6) {
             Text("Code")
@@ -181,6 +182,24 @@ struct TogetherPanel: View {
         }
         Button("Leave") {
             run { await parties.leave() }
+        }
+    }
+
+    /// The party's Skip filler: its maker's to set, said to everyone else.
+    /// Not there with a Melete without it.
+    @ViewBuilder
+    private func skipFiller(_ lasting: PartyRef) -> some View {
+        if let skips = lasting.skipFiller {
+            if parties.lastingHere?.youMadeIt == true {
+                Toggle("Skip Filler", isOn: Binding(
+                    get: { skips },
+                    set: { on in run { try await parties.setSkipFiller(on) } }
+                ))
+            } else if skips {
+                Text("Skips filler")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
