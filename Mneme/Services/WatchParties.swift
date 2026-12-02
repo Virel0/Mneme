@@ -178,6 +178,20 @@ final class WatchParties {
         }
     }
 
+    /// The host's next file and how soon it starts, so every player in the
+    /// party counts down together; nil clears it. Melete holds the count
+    /// while the party is paused, and clears it when the party moves on.
+    func setUpNext(file: Int?, inSeconds seconds: Int?) async {
+        guard let party else { return }
+        let startsAt = seconds.map { Int(serverTime) + $0 * 1000 }
+        let sent = Self.now
+        do {
+            try await took(client.setWatchPartyUpNext(party.id, fileId: file, startsAt: startsAt), sent: sent)
+        } catch {
+            PlaybackDiagnostics.shared.record("party", "up next not said: \(error.localizedDescription)")
+        }
+    }
+
     /// Asked afresh, which also sets the clock.
     func refresh() async {
         guard let party else { return }
