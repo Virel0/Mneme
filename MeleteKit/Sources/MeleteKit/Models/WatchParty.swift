@@ -57,6 +57,9 @@ public struct WatchParty: Codable, Hashable, Sendable, Identifiable {
 public struct PartyRef: Codable, Hashable, Sendable {
     public let id: Int
     public let name: String
+    /// Whether the party passes over filler: its host's player offers the
+    /// next episode that isn't filler. Nil from a Melete without it.
+    public let skipFiller: Bool?
 }
 
 /// What plays next in a party, and when, on the server's clock. While the
