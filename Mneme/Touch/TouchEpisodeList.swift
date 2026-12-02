@@ -79,6 +79,11 @@ struct TouchEpisodeList: View {
                     }
                     .padding(.horizontal, TouchLayout.edge)
                     .downloadSizes($askingSeason)
+
+                    if let source = model.series?.fillerSource {
+                        FillerCredit(source: source)
+                            .padding(.horizontal, TouchLayout.edge)
+                    }
                 } else {
                     ProgressView()
                         .frame(maxWidth: .infinity, minHeight: 120)
@@ -223,10 +228,15 @@ private struct TouchEpisodeRow: View {
                     Text(heading)
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(2)
-                    if !details.isEmpty {
-                        Text(details)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    HStack(spacing: 6) {
+                        if !details.isEmpty {
+                            Text(details)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let mark = episode.fillerMark {
+                            FillerTag(mark: mark)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
