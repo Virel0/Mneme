@@ -36,7 +36,8 @@ final class TitleModel {
     /// The trailer to play behind the header, chosen as Melete chooses the
     /// hero's; nil for a clip of the title instead.
     private(set) var headerTrailer: Int?
-    private(set) var collection: MovieCollection?
+    /// The collections the title is in, each with its films and series.
+    private(set) var collections: [MovieCollection] = []
     /// Titles in the library like this one: the AI's picks when Melete has
     /// them on, else its own.
     private(set) var similar: [AiPick] = []
@@ -104,8 +105,23 @@ final class TitleModel {
         headerTrailer = await sharpTrailer()
         isLoaded = true
         self.similar = await (similar)?.items.filter { !$0.requestable && $0.id != nil } ?? []
-        if let id = self.credits?.collection?.id {
-            collection = try? await client.collection(id)
+        collections = await Self.collections(self.credits?.allCollections ?? [], from: client)
+    }
+
+    /// Each collection's films and series, asked for together and kept in
+    /// the credits' order; one that can't be fetched is left out.
+    static func collections(_ places: [TitleCollection], from client: MeleteClient) async -> [MovieCollection] {
+        await withTaskGroup(of: (Int, MovieCollection?).self) { group in
+            for (index, place) in places.enumerated() {
+                group.addTask { await (index, try? client.collection(place.id, made: place.made)) }
+            }
+            var found: [(Int, MovieCollection)] = []
+            for await (index, collection) in group {
+                if let collection {
+                    found.append((index, collection))
+                }
+            }
+            return found.sorted { $0.0 < $1.0 }.map(\.1)
         }
     }
 

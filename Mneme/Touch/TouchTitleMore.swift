@@ -65,11 +65,19 @@ struct TouchTitleMore: View {
                 }
             }
 
-            if let collection = model.collection, collection.items.count > 1 {
+            // Each collection the title is in, with more in it than this
+            // title; the whole collection is one tap away at its end.
+            ForEach(model.collections.filter { $0.items.count > 1 }, id: \.self) { collection in
                 TouchShelf(title: collection.name) {
                     ForEach(collection.items) { item in
                         collectionItem(item)
                     }
+                    Button {
+                        router.collection(TitleCollection(id: collection.id, made: collection.made ?? false, name: collection.name))
+                    } label: {
+                        TouchPosterCard(poster: collection.poster, title: "The Collection", caption: collection.name, width: posterWidth)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
 
@@ -134,7 +142,7 @@ struct TouchTitleMore: View {
 
 /// A titled row to swipe along, laid out as `TouchTileRow` is, for cards
 /// that are not title tiles.
-private struct TouchShelf<Cards: View>: View {
+struct TouchShelf<Cards: View>: View {
 
     let title: String
     @ViewBuilder
@@ -239,7 +247,8 @@ private struct TouchPersonCard: View {
 /// A poster with its title and a caption under it. Asked for as the server
 /// gives the path, as on the Apple TV: a film not in the library has only
 /// that size.
-private struct TouchPosterCard: View {
+/// A poster with a title and a line under it, at the width given.
+struct TouchPosterCard: View {
 
     let poster: String?
     let title: String
