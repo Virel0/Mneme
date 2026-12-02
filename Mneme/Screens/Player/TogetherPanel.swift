@@ -21,6 +21,10 @@ struct TogetherPanel: View {
     @State
     private var code = ""
     @State
+    private var name = ""
+    @State
+    private var isNaming = false
+    @State
     private var isWorking = false
     @State
     private var problem: String?
@@ -59,6 +63,9 @@ struct TogetherPanel: View {
         .ignoresSafeArea()
         .onExitCommand(perform: close)
         .disabled(isWorking)
+        .task {
+            await parties.loadLasting()
+        }
     }
 
     @ViewBuilder
@@ -75,6 +82,8 @@ struct TogetherPanel: View {
             run { try await session.startParty() }
         }
 
+        lastingChoices
+
         VStack(alignment: .leading, spacing: 12) {
             Text("Or join one with its code")
                 .font(.callout)
@@ -90,8 +99,54 @@ struct TogetherPanel: View {
         }
     }
 
+    /// A lasting party keeps what it watches together, to pick up next
+    /// time: made here, and the account's own opened or joined from here.
+    @ViewBuilder
+    private var lastingChoices: some View {
+        if isNaming {
+            VStack(alignment: .leading, spacing: 12) {
+                TextField("Party name", text: $name)
+                    .autocorrectionDisabled()
+                Button("Start \(trimmedName.isEmpty ? "Lasting Party" : trimmedName)") {
+                    let name = trimmedName
+                    run {
+                        try await session.startLastingParty(named: name)
+                        isNaming = false
+                    }
+                }
+                .disabled(trimmedName.isEmpty)
+            }
+        } else {
+            Button("Start a Lasting Party") {
+                isNaming = true
+            }
+        }
+
+        let choices = parties.lasting.filter { $0.youMadeIt || $0.session != nil }
+        if !choices.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Your watch parties")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                ForEach(choices) { lasting in
+                    Button(lasting.youMadeIt && lasting.session == nil ? "Watch This with \(lasting.name)" : "Join \(lasting.name)") {
+                        run { try await session.enterParty(lasting) }
+                    }
+                }
+            }
+        }
+    }
+
+    private var trimmedName: String {
+        String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+    }
+
     @ViewBuilder
     private func inParty(_ party: WatchParty) -> some View {
+        if let lasting = party.party {
+            Text(lasting.name)
+                .font(.headline)
+        }
         VStack(alignment: .leading, spacing: 6) {
             Text("Code")
                 .font(.callout)

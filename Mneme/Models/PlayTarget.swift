@@ -149,3 +149,23 @@ extension WatchHomeItem.Progress {
         Format.timeLeft(position: positionSeconds, duration: durationSeconds, watched: watched)
     }
 }
+
+extension PlayTarget {
+
+    /// What a watch party plays, opened where the party is: "Watch Party ·
+    /// S1:E3", or the lasting party's name.
+    init?(party: WatchParty) {
+        let title = party.movieId.map { TitleRef(kind: .movie, id: $0) } ?? party.seriesId.map { TitleRef(kind: .series, id: $0) }
+        guard let title else { return nil }
+        let name = party.party?.name ?? "Watch Party"
+        let code = party.season.flatMap { season in party.episode.flatMap { Format.episodeCode(season: season, episode: $0) } }
+        self.init(
+            fileID: party.fileId,
+            label: code.map { "\(name) · \($0)" } ?? name,
+            title: title,
+            season: party.season,
+            episode: party.episode,
+            restarts: false
+        )
+    }
+}

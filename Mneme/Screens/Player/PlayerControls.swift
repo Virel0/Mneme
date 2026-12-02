@@ -42,8 +42,8 @@ struct PlayerControls: View {
                     .font(.title3.weight(.semibold))
                     .shadow(radius: 8)
 
-                if let party = session.partyHere, party.held, !party.waiting.isEmpty {
-                    Text("Waiting for \(ListFormatter.localizedString(byJoining: party.waiting))…")
+                if let waiting = session.partyWaitingLine {
+                    Text(waiting)
                         .font(.callout)
                         .shadow(radius: 8)
                         .padding(.top, 8)
@@ -253,6 +253,45 @@ struct NextUpButton: View {
             .frame(width: 580, alignment: .leading)
         }
         .buttonStyle(OfferButtonStyle())
+    }
+}
+
+/// The host's countdown to the next episode, on everyone else's player in
+/// a watch party: the host's player moves the party on, so there's nothing
+/// to press here.
+struct PartyUpNextLabel: View {
+
+    let upNext: PartyUpNext
+    let parties: WatchParties
+    let playing: Bool
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { _ in
+            HStack(spacing: 20) {
+                Image(systemName: "person.2.fill")
+                    .font(.system(size: 26, weight: .bold))
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(heading)
+                        .font(.headline)
+                    Text(upNext.title)
+                        .font(.callout)
+                        .opacity(0.75)
+                        .lineLimit(1)
+                }
+            }
+            .padding(.horizontal, 32)
+            .padding(.vertical, 22)
+            .frame(width: 580, alignment: .leading)
+            .foregroundStyle(.white)
+            .background(Color.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+    }
+
+    /// The count holds while the party is paused.
+    private var heading: String {
+        guard playing else { return "Next Episode" }
+        let left = max(0, Int(((Double(upNext.startsAt) - parties.serverTime) / 1000).rounded(.up)))
+        return "Next Episode in \(left)"
     }
 }
 

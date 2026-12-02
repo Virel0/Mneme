@@ -22,12 +22,15 @@ struct BadgeChip: View {
         case new
         /// Episodes on disk not yet watched.
         case unwatched
+        /// A lasting watch party with its session open.
+        case open
 
         var systemImage: String {
             switch self {
             case .resume: "play.fill"
             case .new: "megaphone.fill"
             case .unwatched: "circle.badge.plus.fill"
+            case .open: "person.2.fill"
             }
         }
 
@@ -38,6 +41,7 @@ struct BadgeChip: View {
             case .resume: .white
             case .new: Color(red: 0.90, green: 0.20, blue: 0.24)
             case .unwatched: Color(red: 0.36, green: 0.68, blue: 1.0)
+            case .open: Color(red: 0.30, green: 0.80, blue: 0.46)
             }
         }
     }
