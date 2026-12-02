@@ -43,6 +43,8 @@ struct TouchPlayerView: View {
     private var skipFlash: SkipFlash?
     @State
     private var pictureInPicture = PictureInPicture()
+    @State
+    private var showsTogether = false
 
     /// How long the controls stay up untouched, while playing.
     private static let controlsTimeout: TimeInterval = 4
@@ -86,6 +88,11 @@ struct TouchPlayerView: View {
         .onDisappear {
             pictureInPicture.detach()
             PlayerScreen.leave()
+        }
+        .sheet(isPresented: $showsTogether) {
+            if let session {
+                TouchTogetherSheet(session: session)
+            }
         }
         .toolbar(.hidden, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
@@ -140,12 +147,27 @@ struct TouchPlayerView: View {
                     pictureInPicture: pictureInPicture,
                     jump: { jump(forward: $0) },
                     touched: touch,
+                    together: session.target.downloadID == nil ? { showsTogether = true } : nil,
                     close: leave
                 )
                 .transition(.opacity)
             }
 
             offers(session)
+
+            // The controls say who the party waits for themselves.
+            if !controlsVisible, let line = session.partyWaitingLine ?? session.partyNote {
+                Text(line)
+                    .font(.footnote.weight(.semibold))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(Color.black.opacity(0.7), in: Capsule())
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .padding(20)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+                    .animation(.easeOut(duration: 0.2), value: line)
+            }
         }
     }
 
@@ -195,6 +217,9 @@ struct TouchPlayerView: View {
                     .foregroundStyle(.black)
                     .accessibilityHint(next.label)
                 }
+            } else if let upNext = session.partyUpNext {
+                PartyUpNextLabel(upNext: upNext, parties: session.parties, playing: session.partyHere?.playing == true)
+                    .allowsHitTesting(false)
             } else if let offer = session.skipOffer {
                 Button {
                     touch()

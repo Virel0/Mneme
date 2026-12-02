@@ -12,9 +12,9 @@ import AetherEngine
 import MeleteKit
 import SwiftUI
 
-/// What shows over the picture on a tap: Close and the title along the top,
-/// back, play and forward in the middle, and the bar with Audio, Subtitles
-/// and Speed along the bottom.
+/// What shows over the picture on a tap: Close, the title and Watch Together
+/// along the top, back, play and forward in the middle, and the bar with
+/// Audio, Subtitles and Speed along the bottom.
 struct TouchPlayerControls: View {
 
     let session: PlayerSession
@@ -25,6 +25,8 @@ struct TouchPlayerControls: View {
     let jump: (_ forward: Bool) -> Void
     /// Any touch on the controls, which keeps them up.
     let touched: () -> Void
+    /// Opens Watch Together; nil for a download, which plays alone.
+    let together: (() -> Void)?
     let close: () -> Void
 
     var body: some View {
@@ -63,11 +65,29 @@ struct TouchPlayerControls: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
 
-            Text(session.target.label)
-                .font(.headline)
-                .lineLimit(1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(session.target.label)
+                    .font(.headline)
+                if let waiting = session.partyWaitingLine {
+                    Text(waiting)
+                        .font(.caption)
+                }
+            }
+            .lineLimit(1)
 
             Spacer()
+
+            if let together {
+                let party = session.parties.party
+                Button(party.map { "Party \($0.code)" } ?? "Watch Together", systemImage: party == nil ? "person.2" : "person.2.fill") {
+                    touched()
+                    together()
+                }
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+            }
 
             if pictureInPicture.isPossible {
                 Button("Picture in Picture", systemImage: pictureInPicture.isActive ? "pip.exit" : "pip.enter") {
@@ -172,6 +192,13 @@ struct TouchPlayerControls: View {
             Label("Subtitles", systemImage: "captions.bubble")
         }
 
+        // In a watch party the party sets the speed.
+        if session.parties.party == nil {
+            speedMenu
+        }
+    }
+
+    private var speedMenu: some View {
         Menu {
             Picker("Speed", selection: Binding(
                 get: { session.rate },
