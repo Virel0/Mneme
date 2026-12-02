@@ -89,7 +89,8 @@ struct EpisodeOrderTests {
             airDate: nil,
             runtimeMinutes: nil,
             still: nil,
-            files: onDisk ? [MediaFile(id: number, path: "e\(number).mkv", size: 1, modifiedAt: 0)] : []
+            files: onDisk ? [MediaFile(id: number, path: "e\(number).mkv", size: 1, modifiedAt: 0)] : [],
+            filler: nil
         )
     }
 

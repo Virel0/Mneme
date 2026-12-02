@@ -72,6 +72,9 @@ public struct SeriesDetail: Codable, Hashable, Sendable, Identifiable {
     public let textlessBackdropFocus: Focus?
     public let matchStatus: String?
     public let seasons: [SeasonSummary]
+    /// Where its episodes' filler marks come from; nil when the filler data
+    /// doesn't have the series, or from a Melete before 0.12.
+    public let fillerSource: FillerSource?
     /// Files in the series' folder whose season and episode could not be read.
     public let unparsedFiles: [MediaFile]
 }
@@ -101,10 +104,46 @@ public struct Episode: Codable, Hashable, Sendable, Identifiable {
     public let runtimeMinutes: Int?
     public let still: String?
     public let files: [MediaFile]
+    /// What the series' filler data says the episode is (Melete 0.12):
+    /// `filler`, `mixed`, `anime-canon` or `canon`; nil without a mark.
+    public let filler: String?
 
     public var id: Int {
         episode
     }
+
+    public var fillerMark: FillerMark? {
+        filler.flatMap(FillerMark.init(rawValue:))
+    }
+}
+
+/// A long anime's episode as its filler data has it. Mixed and anime canon
+/// episodes are story.
+public enum FillerMark: String, Sendable {
+    case filler
+    case mixed
+    case animeCanon = "anime-canon"
+    case canon
+}
+
+/// Where a series' filler marks come from, and the credit to show beside
+/// them (Melete 0.12).
+public struct FillerSource: Codable, Hashable, Sendable {
+
+    public struct Licence: Codable, Hashable, Sendable {
+        public let name: String
+        public let url: String
+    }
+
+    /// FillerLists.
+    public let name: String
+    /// The dataset's page.
+    public let url: String
+    /// The credit the data asks for, wherever its marks are shown.
+    public let credit: String
+    public let licence: Licence
+    /// YYYY-MM-DD: when the copy Melete ships was last updated.
+    public let updated: String
 }
 
 public struct TitleArtwork: Codable, Hashable, Sendable {

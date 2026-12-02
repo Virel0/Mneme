@@ -39,6 +39,73 @@ public struct WatchParty: Codable, Hashable, Sendable, Identifiable {
     public let waiting: [String]
     public let guests: [WatchPartyGuest]
     public let members: [WatchPartyMember]
+    /// What the host said plays next, and when (Melete 0.12).
+    public let upNext: PartyUpNext?
+    /// The same waits as `waiting`, each with when it began and when the
+    /// party plays on without them.
+    public let waits: [PartyWait]?
+    /// Who last played, paused, jumped or moved it on.
+    public let lastChange: PartyLastChange?
+    /// The lasting party this is a session of; nil for one started on its
+    /// own.
+    public let party: PartyRef?
+    /// Its invite links, oldest first, never their secrets.
+    public let links: [WatchPartyLink]?
+}
+
+/// The lasting party a session belongs to.
+public struct PartyRef: Codable, Hashable, Sendable {
+    public let id: Int
+    public let name: String
+}
+
+/// What plays next in a party, and when, on the server's clock. While the
+/// party is paused the count holds.
+public struct PartyUpNext: Codable, Hashable, Sendable {
+    public let fileId: Int
+    /// The film's name, or the series' with its season and episode.
+    public let title: String
+    /// Unix milliseconds on the server's clock.
+    public let startsAt: Int
+}
+
+/// Someone the party is waiting for, until `endsAt` at most.
+public struct PartyWait: Codable, Hashable, Sendable {
+    public let name: String
+    public let guest: Bool
+    /// It waits for this device.
+    public let you: Bool
+    /// Unix milliseconds on the server's clock.
+    public let since: Int
+    /// When the party plays on without them, unless they're ready sooner.
+    public let endsAt: Int
+}
+
+/// The last play, pause, jump or move to another file, and who made it.
+public struct PartyLastChange: Codable, Hashable, Sendable {
+    /// A username, or a guest's name.
+    public let by: String
+    public let guest: Bool
+    /// This device made it.
+    public let you: Bool
+    /// `play`, `pause`, `seek` (a jump of 2 seconds or more) or `next`.
+    public let kind: String
+    /// Unix milliseconds on the server's clock.
+    public let at: Int
+}
+
+/// An invite link of a party's, without its secret.
+public struct WatchPartyLink: Codable, Hashable, Sendable, Identifiable {
+    public let id: Int
+    /// Who made it; nil once their account is gone.
+    public let madeBy: String?
+    /// How many people it lets in, and how many it has.
+    public let admits: Int
+    public let admitted: Int
+    /// Unix milliseconds: it lets no one else in after.
+    public let expiresAt: Int
+    /// Not used up and not past its day.
+    public let open: Bool
 }
 
 /// A party and the server's clock when it answered, for keeping in step.
@@ -61,6 +128,9 @@ public struct WatchPartyMember: Codable, Hashable, Sendable {
 public struct WatchPartyGuest: Codable, Hashable, Sendable, Identifiable {
     public let id: Int
     public let name: String
+    /// The link they came in through, in the party's `links`; nil once it
+    /// was taken back.
+    public let link: Int?
 }
 
 /// A link that lets one guest in once, within a day.
@@ -70,8 +140,44 @@ public struct WatchPartyInvite: Codable, Hashable, Sendable {
     public let link: String?
     /// The web page's path for it, to put after Melete's own address.
     public let path: String
-    /// Unix seconds.
+    /// Unix milliseconds: unused by then, it lets no one in.
     public let expiresAt: Int
+    /// How many people it lets in (Melete 0.12).
+    public let people: Int?
+}
+
+/// How many people an invite lets in, once each: 1 to 5.
+public struct WatchPartyInviteRequest: Codable, Sendable {
+    public let people: Int
+
+    public init(people: Int) {
+        self.people = people
+    }
+}
+
+/// What the host says plays next, and when; both nil to clear it.
+public struct WatchPartyUpNextRequest: Codable, Sendable {
+    public let fileId: Int?
+    /// Unix milliseconds on the server's clock.
+    public let startsAt: Int?
+
+    public init(fileId: Int?, startsAt: Int?) {
+        self.fileId = fileId
+        self.startsAt = startsAt
+    }
+
+    // Both keys are required by the contract, null included, so they are
+    // always written.
+    enum CodingKeys: String, CodingKey {
+        case fileId
+        case startsAt
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(fileId, forKey: .fileId)
+        try container.encode(startsAt, forKey: .startsAt)
+    }
 }
 
 public struct WatchPartyStart: Codable, Sendable {

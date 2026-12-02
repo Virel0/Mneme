@@ -53,12 +53,64 @@ public extension MeleteClient {
         _ = try await send(Endpoint<NoContent>(.delete, "api/v1/watch-parties/\(id)"))
     }
 
-    /// A link that lets one guest with no account in, once, within a day.
-    func inviteWatchPartyGuest(_ id: Int) async throws(MeleteError) -> WatchPartyInvite {
-        try await send(Endpoint(.post, "api/v1/watch-parties/\(id)/invites"))
+    /// A link that lets guests with no account in, each once, within a
+    /// day: 1 to 5 people.
+    func inviteWatchPartyGuest(_ id: Int, people: Int = 1) async throws(MeleteError) -> WatchPartyInvite {
+        try await send(Endpoint(.post, "api/v1/watch-parties/\(id)/invites", json: WatchPartyInviteRequest(people: people)))
+    }
+
+    /// The host says what plays next and when, so every device counts down
+    /// to it; nil and nil clear it.
+    func setWatchPartyUpNext(_ id: Int, fileId: Int?, startsAt: Int?) async throws(MeleteError) -> WatchPartyAnswer {
+        try await send(Endpoint(
+            .put,
+            "api/v1/watch-parties/\(id)/up-next",
+            json: WatchPartyUpNextRequest(fileId: fileId, startsAt: startsAt)
+        ))
     }
 
     func sendWatchPartyGuestAway(_ id: Int, guest: Int) async throws(MeleteError) {
         _ = try await send(Endpoint<NoContent>(.delete, "api/v1/watch-parties/\(id)/guests/\(guest)"))
+    }
+
+    // MARK: - Lasting parties (Melete 0.12)
+
+    /// The lasting parties this account is in.
+    func parties() async throws(MeleteError) -> [Party] {
+        try await send(Endpoint(.get, "api/v1/parties"))
+    }
+
+    func party(_ id: Int) async throws(MeleteError) -> PartyDetail {
+        try await send(Endpoint(.get, "api/v1/parties/\(id)"))
+    }
+
+    func makeParty(named name: String) async throws(MeleteError) -> PartyDetail {
+        try await send(Endpoint(.post, "api/v1/parties", json: PartyName(name: name)))
+    }
+
+    /// Its owner's alone.
+    func renameParty(_ id: Int, to name: String) async throws(MeleteError) -> PartyDetail {
+        try await send(Endpoint(.patch, "api/v1/parties/\(id)", json: PartyName(name: name)))
+    }
+
+    /// Its owner's alone.
+    func deleteParty(_ id: Int) async throws(MeleteError) {
+        _ = try await send(Endpoint<NoContent>(.delete, "api/v1/parties/\(id)"))
+    }
+
+    /// Opens a session where the party's history picks up, or at the file
+    /// given, with this device as its host.
+    func openParty(_ id: Int, _ open: PartyOpen = PartyOpen()) async throws(MeleteError) -> WatchPartyAnswer {
+        try await send(Endpoint(.post, "api/v1/parties/\(id)/session", json: open))
+    }
+
+    /// Joins its open session.
+    func joinParty(_ id: Int) async throws(MeleteError) -> WatchPartyAnswer {
+        try await send(Endpoint(.post, "api/v1/parties/\(id)/session/join"))
+    }
+
+    /// Ends its open session for everyone.
+    func closeParty(_ id: Int) async throws(MeleteError) {
+        _ = try await send(Endpoint<NoContent>(.delete, "api/v1/parties/\(id)/session"))
     }
 }
