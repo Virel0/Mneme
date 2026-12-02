@@ -60,15 +60,15 @@ struct WatchPage: View {
                         .padding(.top, HeroLayout.top)
                 }
 
-                ForEach(sections.rows) { row in
-                    TileRow(
-                        title: row.title,
-                        items: row.items,
-                        shape: row.shape,
-                        open: { select($0, in: row) },
-                        goToTitle: row.shape == .landscape ? { router.open($0) } : nil,
-                        loops: true
-                    )
+                // Home's watch parties come after its first row.
+                ForEach(sections.rows.prefix(1)) { row in
+                    tileRow(row)
+                }
+                if kind == .home {
+                    WatchPartiesRow()
+                }
+                ForEach(sections.rows.dropFirst()) { row in
+                    tileRow(row)
                 }
 
                 if kind == .movies {
@@ -90,6 +90,17 @@ struct WatchPage: View {
         // The page keeps its own 60-point margins, as every row does, rather
         // than tvOS's wider safe area on top of them.
         .ignoresSafeArea(edges: [.top, .horizontal])
+    }
+
+    private func tileRow(_ row: WatchSections.Row) -> some View {
+        TileRow(
+            title: row.title,
+            items: row.items,
+            shape: row.shape,
+            open: { select($0, in: row) },
+            goToTitle: row.shape == .landscape ? { router.open($0) } : nil,
+            loops: true
+        )
     }
 
     /// A wide tile plays what it is about; a poster opens its title.

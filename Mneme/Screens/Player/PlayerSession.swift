@@ -507,18 +507,7 @@ final class PlayerSession {
 
     /// The file a watch party's host took it to, opened where the party is.
     func openPartyFile(_ party: WatchParty) {
-        guard phase == .playing else { return }
-        let title = party.movieId.map { TitleRef(kind: .movie, id: $0) } ?? party.seriesId.map { TitleRef(kind: .series, id: $0) }
-        guard let title else { return }
-        let code = party.season.flatMap { season in party.episode.flatMap { Format.episodeCode(season: season, episode: $0) } }
-        let partyFile = PlayTarget(
-            fileID: party.fileId,
-            label: code.map { "Watch Party · \($0)" } ?? "Watch Party",
-            title: title,
-            season: party.season,
-            episode: party.episode,
-            restarts: false
-        )
+        guard phase == .playing, let partyFile = PlayTarget(party: party) else { return }
         countdownTask?.cancel()
         nextCountdown = nil
         next = nil

@@ -43,6 +43,21 @@ extension PlayerSession {
         try await parties.start(file: target.fileID, at: position, playing: !isPaused)
     }
 
+    /// Makes a lasting party and opens it on what's playing.
+    func startLastingParty(named name: String) async throws(MeleteError) {
+        try await parties.startLasting(named: name, file: target.fileID, at: position, playing: !isPaused)
+    }
+
+    /// Into a lasting party: its maker opens it on what's playing here,
+    /// anyone else in it joins it, and goes to what it plays.
+    func enterParty(_ lasting: Party) async throws(MeleteError) {
+        let playing = !isPaused
+        try await parties.enter(lasting, file: target.fileID, at: position)
+        if lasting.youMadeIt, lasting.session == nil, playing {
+            await parties.change(file: target.fileID, at: position, playing: true)
+        }
+    }
+
     // MARK: - Following
 
     func followParty() async {

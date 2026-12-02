@@ -23,6 +23,9 @@ final class WatchParties {
     private let client: MeleteClient
 
     private(set) var party: WatchParty?
+    /// The lasting parties this account is in (Melete 0.12), the one watched
+    /// most recently first. Empty when it is in none, or the server is older.
+    private(set) var lasting: [Party] = []
     /// Said when the party ended or this device was let go, for the player
     /// to show once.
     private(set) var endedNote: String?
@@ -72,7 +75,10 @@ final class WatchParties {
         // A sample for the clock now and then, so a party joined elsewhere
         // starts on time here too.
         if party?.id != latest.id {
-            Task { await sampleClock(latest.id) }
+            Task {
+                await sampleClock(latest.id)
+                await loadLasting()
+            }
         }
         follow(latest)
     }
@@ -85,6 +91,56 @@ final class WatchParties {
         try await took(client.startWatchParty(WatchPartyStart(fileId: file, positionMs: Self.ms(seconds), playing: playing)), sent: sent)
         await sampleClock(party?.id)
     }
+
+    // MARK: - Lasting parties
+
+    /// Asked afresh: on Home, and when this device joins or leaves a party.
+    func loadLasting() async {
+        do {
+            lasting = try await client.parties()
+        } catch {
+            // An older Melete has no lasting parties; anything else keeps
+            // what was last heard.
+            if case .notFound = error {
+                lasting = []
+            }
+        }
+    }
+
+    /// Makes a lasting party and opens it on what's playing, from where it
+    /// is, so what's watched in it from now on is its history.
+    func startLasting(named name: String, file: Int, at seconds: Double, playing: Bool) async throws(MeleteError) {
+        let made = try await client.makeParty(named: name)
+        try await open(made.id, PartyOpen(fileId: file, positionMs: Self.ms(seconds)))
+        // Melete opens it paused.
+        if playing {
+            await change(file: file, at: seconds, playing: true)
+        }
+    }
+
+    /// Into a lasting party's session: whoever made it opens it, or joins it
+    /// when it is open already; anyone else joins it while it's open. With
+    /// a file, its maker opens it there; without, where its history picks
+    /// up.
+    func enter(_ lasting: Party, file: Int? = nil, at seconds: Double = 0) async throws(MeleteError) {
+        if lasting.youMadeIt {
+            try await open(lasting.id, PartyOpen(fileId: file, positionMs: Self.ms(seconds)))
+        } else {
+            let sent = Self.now
+            try await took(client.joinParty(lasting.id), sent: sent)
+            await sampleClock(party?.id)
+            await loadLasting()
+        }
+    }
+
+    private func open(_ id: Int, _ open: PartyOpen) async throws(MeleteError) {
+        let sent = Self.now
+        try await took(client.openParty(id, open), sent: sent)
+        await sampleClock(party?.id)
+        await loadLasting()
+    }
+
+    // MARK: - Joining
 
     func join(code: String) async throws(MeleteError) {
         let sent = Self.now
@@ -141,10 +197,15 @@ final class WatchParties {
         end(saying: nil)
     }
 
-    /// Ends it for everyone: the host's to do.
+    /// Ends it for everyone: the host's to do. A lasting party's session is
+    /// closed through its party, which stays with its history.
     func endForEveryone() async {
         guard let party else { return }
-        try? await client.endWatchParty(party.id)
+        if let lasting = party.party {
+            try? await client.closeParty(lasting.id)
+        } else {
+            try? await client.endWatchParty(party.id)
+        }
         end(saying: nil)
     }
 
@@ -188,6 +249,7 @@ final class WatchParties {
         party = nil
         endedNote = note
         follower?.yield(nil)
+        Task { await loadLasting() }
     }
 
     private static var now: Double {
