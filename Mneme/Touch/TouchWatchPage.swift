@@ -95,6 +95,10 @@ struct TouchWatchPage: View {
                 )
             }
 
+            if kind == .movies {
+                TouchCollectionsRow()
+            }
+
             if kind != .home {
                 // One grid per kind: its titles, order and genre are its own.
                 TouchAllTitlesGrid(kind: kind)

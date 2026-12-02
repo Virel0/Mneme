@@ -92,6 +92,10 @@ struct MainView: View {
                     PlayerView(target: target)
                 case let .person(id):
                     PersonView(id: id)
+                case let .collection(collection):
+                    CollectionView(place: collection)
+                case .collections:
+                    CollectionsView()
                 }
             }
         }

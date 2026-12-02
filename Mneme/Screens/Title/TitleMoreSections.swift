@@ -42,7 +42,9 @@ struct TitleMoreSections: View {
                 }
             }
 
-            if let collection = model.collection, collection.items.count > 1 {
+            // Each collection the title is in, with more in it than this
+            // title; the whole collection is one press away at its end.
+            ForEach(model.collections.filter { $0.items.count > 1 }, id: \.self) { collection in
                 section(collection.name) {
                     ForEach(collection.items) { item in
                         Button {
@@ -60,6 +62,12 @@ struct TitleMoreSections: View {
                         }
                         .buttonStyle(PosterCardStyle())
                     }
+                    Button {
+                        router.collection(TitleCollection(id: collection.id, made: collection.made ?? false, name: collection.name))
+                    } label: {
+                        PosterCard(poster: collection.poster, title: "The Collection", caption: collection.name)
+                    }
+                    .buttonStyle(PosterCardStyle())
                 }
             }
 

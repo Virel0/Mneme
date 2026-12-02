@@ -71,6 +71,10 @@ struct WatchPage: View {
                     )
                 }
 
+                if kind == .movies {
+                    CollectionsRow()
+                }
+
                 if kind != .home {
                     AllTitlesGrid(kind: kind)
                 }

@@ -143,6 +143,10 @@ private struct TouchStack<Root: View>: View {
                         TouchPlayerView(target: target)
                     case let .person(id):
                         TouchPersonView(id: id)
+                    case let .collection(collection):
+                        TouchCollectionView(place: collection)
+                    case .collections:
+                        TouchCollectionsView()
                     }
                 }
         }

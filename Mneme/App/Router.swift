@@ -16,6 +16,8 @@ enum Route: Hashable {
     case title(TitleSummary)
     case play(PlayTarget)
     case person(Int)
+    case collection(TitleCollection)
+    case collections
 }
 
 /// The signed-in app's navigation: one stack over the tabs, so a title's
@@ -67,6 +69,17 @@ final class Router {
     func person(_ id: Int) {
         pressedTile = nil
         path.append(.person(id))
+    }
+
+    func collection(_ collection: TitleCollection) {
+        pressedTile = nil
+        path.append(.collection(collection))
+    }
+
+    /// Every collection, from the end of the Movies page's row of them.
+    func allCollections() {
+        pressedTile = nil
+        path.append(.collections)
     }
 
     private static let curtainFall: TimeInterval = 0.35
