@@ -124,6 +124,12 @@ final class PlayerSession {
     /// Until when the player's own changes are the party's, not the viewer's.
     @ObservationIgnored
     var partySettledAt = Date.distantPast
+    /// What someone else in the party just did, shown for a few seconds.
+    var partyNote: String?
+    @ObservationIgnored
+    var lastPartyChange: PartyLastChange?
+    @ObservationIgnored
+    var partyNoteTask: Task<Void, Never>?
     /// The name and poster as last published, and the file they are for;
     /// the track lists are laid over them each time a track changes.
     @ObservationIgnored
@@ -438,6 +444,7 @@ final class PlayerSession {
             task.cancel()
         }
         countdownTask?.cancel()
+        await clearPartyUpNext()
         await report(force: true)
         engine?.stop()
         PlaybackDiagnostics.shared.record("stop", "at \(Int(position))s of \(Int(duration))s")
@@ -474,6 +481,7 @@ final class PlayerSession {
         countdownTask?.cancel()
         nextCountdown = nil
         isNextDismissed = true
+        Task { await clearPartyUpNext() }
     }
 
     /// Opens the title again where it is, for a subtitle the stream playing
@@ -528,6 +536,7 @@ final class PlayerSession {
         else { return }
 
         nextCountdown = library.countdownSeconds
+        tellPartyUpNext()
         countdownTask = Task { [weak self] in
             while let self, let left = nextCountdown, left > 0 {
                 try? await Task.sleep(for: .seconds(1))

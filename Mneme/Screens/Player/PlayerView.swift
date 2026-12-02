@@ -188,6 +188,27 @@ struct PlayerView: View {
                 .padding(80)
             }
 
+            if let upNext = session.partyUpNext, !controlsVisible {
+                PartyUpNextLabel(upNext: upNext, parties: session.parties, playing: session.partyHere?.playing == true)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .padding(80)
+                    .allowsHitTesting(false)
+            }
+
+            // The controls say who the party waits for themselves.
+            if !controlsVisible, let line = session.partyWaitingLine ?? session.partyNote {
+                Text(line)
+                    .font(.callout.weight(.semibold))
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 14)
+                    .background(Color.black.opacity(0.7), in: Capsule())
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .padding(60)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+                    .animation(.easeOut(duration: 0.2), value: line)
+            }
+
             if let skipFlash {
                 SkipFlashView(flash: skipFlash)
                     .id(skipFlash.id)

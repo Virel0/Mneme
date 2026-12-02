@@ -67,6 +67,7 @@ extension PlayerSession {
                 engine?.setRate(rate)
                 continue
             }
+            noteChange(in: party)
             followParty(party)
         }
     }
@@ -189,6 +190,78 @@ extension PlayerSession {
             guard !Task.isCancelled, let self else { return }
             await self.parties.change(file: self.target.fileID, at: self.shownPosition, playing: !self.isPaused)
         }
+    }
+
+    // MARK: - Up next
+
+    /// The host's countdown to the next episode, as everyone else's player
+    /// shows it.
+    var partyUpNext: PartyUpNext? {
+        followsParty ? partyHere?.upNext : nil
+    }
+
+    /// The host's countdown starting: said to the party, so every player
+    /// shows it.
+    func tellPartyUpNext() {
+        guard partyHere != nil, parties.isHost, let next, let seconds = nextCountdown else { return }
+        let file = next.fileID
+        Task { await parties.setUpNext(file: file, inSeconds: seconds) }
+    }
+
+    /// The host turned the countdown away, or left: no one's player counts
+    /// down any more.
+    func clearPartyUpNext() async {
+        guard parties.isHost, partyHere?.upNext != nil else { return }
+        await parties.setUpNext(file: nil, inSeconds: nil)
+    }
+
+    // MARK: - Who's doing what
+
+    /// "Waiting for Sam and Alex…" while the party is held for them.
+    var partyWaitingLine: String? {
+        guard let party = partyHere, party.held else { return nil }
+        guard let waits = party.waits, !waits.isEmpty else {
+            return party.waiting.isEmpty ? nil : "Waiting for \(ListFormatter.localizedString(byJoining: party.waiting))…"
+        }
+        let others = waits.filter { !$0.you }.map(\.name)
+        return others.isEmpty
+            ? "Everyone's waiting for this \(Self.deviceName)…"
+            : "Waiting for \(ListFormatter.localizedString(byJoining: others))…"
+    }
+
+    /// Someone else's play, pause, seek or move on, said for a few seconds.
+    /// Only a change heard as it happens: one seen on joining is old news.
+    private func noteChange(in party: WatchParty) {
+        guard let change = party.lastChange, change != lastPartyChange else { return }
+        lastPartyChange = change
+        guard !change.you, parties.serverTime - Double(change.at) < 5000,
+              let words = Self.words(for: change, at: Double(party.positionMs) / 1000)
+        else { return }
+        partyNote = words
+        partyNoteTask?.cancel()
+        partyNoteTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(4))
+            guard !Task.isCancelled else { return }
+            self?.partyNote = nil
+        }
+    }
+
+    static func words(for change: PartyLastChange, at seconds: Double) -> String? {
+        switch change.kind {
+        case "play": "\(change.by) played"
+        case "pause": "\(change.by) paused"
+        case "seek": "\(change.by) went to \(PlaybackTime.text(seconds))"
+        case "next": "\(change.by) moved on"
+        default: nil
+        }
+    }
+
+    private static var deviceName: String {
+        #if os(tvOS)
+        "Apple TV"
+        #else
+        "device"
+        #endif
     }
 
     // MARK: - Helpers
