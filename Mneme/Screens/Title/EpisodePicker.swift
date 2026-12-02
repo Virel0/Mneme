@@ -125,6 +125,11 @@ struct EpisodePicker: View {
                             }
                         }
                     }
+
+                    if let source = model.series?.fillerSource {
+                        FillerCredit(source: source)
+                            .padding(.horizontal, 16)
+                    }
                 }
             }
             .padding(.vertical, 20)
@@ -186,10 +191,15 @@ private struct EpisodeRow: View {
                         .joined(separator: " · "))
                         .font(.headline)
                         .lineLimit(1)
-                    if !details.isEmpty {
-                        Text(details)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    HStack(spacing: 12) {
+                        if !details.isEmpty {
+                            Text(details)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let mark = episode.fillerMark {
+                            FillerTag(mark: mark)
+                        }
                     }
                     if let overview = episode.overview {
                         Text(overview)
