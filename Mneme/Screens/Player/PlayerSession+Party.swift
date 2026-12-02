@@ -10,6 +10,9 @@
 import AetherEngine
 import Foundation
 import MeleteKit
+#if os(iOS)
+import UIKit
+#endif
 
 /// The player in a watch party, as Melete's web player plays one: it follows
 /// each change the party hears of, keeps to the party every second, gently,
@@ -225,7 +228,7 @@ extension PlayerSession {
         }
         let others = waits.filter { !$0.you }.map(\.name)
         return others.isEmpty
-            ? "Everyone's waiting for this \(Self.deviceName)…"
+            ? "Everyone's waiting for this \(Self.thisDevice)…"
             : "Waiting for \(ListFormatter.localizedString(byJoining: others))…"
     }
 
@@ -256,11 +259,12 @@ extension PlayerSession {
         }
     }
 
-    private static var deviceName: String {
+    /// What this device is called to the people in its party.
+    static var thisDevice: String {
         #if os(tvOS)
         "Apple TV"
         #else
-        "device"
+        UIDevice.current.model
         #endif
     }
 
