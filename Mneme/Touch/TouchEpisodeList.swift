@@ -70,6 +70,17 @@ struct TouchEpisodeList: View {
             }
             .padding(.horizontal, TouchLayout.edge)
 
+            if let skips = model.skipFiller {
+                Toggle(isOn: Binding(
+                    get: { skips },
+                    set: { on in Task { await model.setSkipFiller(on) } }
+                )) {
+                    Text("Skip Filler")
+                    Text("The next episode passes over filler.")
+                }
+                .padding(.horizontal, TouchLayout.edge)
+            }
+
             if let season = model.selectedSeason {
                 if let loaded = model.seasons[season] {
                     LazyVGrid(columns: columns, alignment: .leading, spacing: 20) {

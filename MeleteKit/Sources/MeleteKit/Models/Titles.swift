@@ -227,6 +227,16 @@ public struct FavouriteList: Codable, Hashable, Sendable {
     public let items: [Favourite]
 }
 
+/// Whether Next Up and the next episode pass over a series' filler for
+/// this account: off until turned on.
+public struct SkipFillerState: Codable, Hashable, Sendable {
+    public let skipFiller: Bool
+
+    public init(skipFiller: Bool) {
+        self.skipFiller = skipFiller
+    }
+}
+
 public struct FavouriteState: Codable, Hashable, Sendable {
     public let favourite: Bool
     public let addedAt: Int?

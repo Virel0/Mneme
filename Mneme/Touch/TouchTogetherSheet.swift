@@ -147,6 +147,21 @@ struct TouchTogetherSheet: View {
             Text("Others join with the code here, on an Apple TV or on Melete's web page.")
         }
 
+        if let lasting = party.party, let skips = lasting.skipFiller {
+            Section {
+                if parties.lastingHere?.youMadeIt == true {
+                    Toggle("Skip Filler", isOn: Binding(
+                        get: { skips },
+                        set: { on in run { try await parties.setSkipFiller(on) } }
+                    ))
+                } else {
+                    LabeledContent("Skip Filler", value: skips ? "On" : "Off")
+                }
+            } footer: {
+                Text("The next episode passes over filler, for everyone in \(lasting.name). Set by whoever made it.")
+            }
+        }
+
         Section("Watching") {
             ForEach(Array(party.members.enumerated()), id: \.offset) { _, member in
                 LabeledContent(member.username, value: member.you ? "This \(PlayerSession.thisDevice)" : member.device)
