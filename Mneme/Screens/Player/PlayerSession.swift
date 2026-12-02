@@ -128,6 +128,10 @@ final class PlayerSession {
     var partyNote: String?
     @ObservationIgnored
     var lastPartyChange: PartyLastChange?
+    /// The party's Skip filler as last heard, so a change finds what plays
+    /// next again.
+    @ObservationIgnored
+    var lastPartySkipsFiller: Bool?
     @ObservationIgnored
     var partyNoteTask: Task<Void, Never>?
     /// The name and poster as last published, and the file they are for;
@@ -343,7 +347,14 @@ final class PlayerSession {
     private func loadExtras(for target: PlayTarget, stream: URL) async {
         chapters = await (try? client.fileInfo(target.fileID).chapters) ?? []
         trickplay = try? await client.trickplay(file: target.fileID)
-        next = await NextUp.find(after: target, client: client)
+        await findNext()
+    }
+
+    /// What plays next: past filler when this account's switch for the
+    /// series, or in a party the party's, says so.
+    func findNext() async {
+        let rule: NextUp.FillerRule = parties.party.map { .party(skipsFiller: $0.party?.skipFiller == true) } ?? .own
+        next = await NextUp.find(after: target, client: client, filler: rule)
     }
 
     func fail(_ message: String) {

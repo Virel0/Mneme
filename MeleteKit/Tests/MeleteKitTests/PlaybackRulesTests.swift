@@ -81,7 +81,7 @@ struct SegmentGuideTests {
 
 struct EpisodeOrderTests {
 
-    private func episode(_ number: Int, onDisk: Bool = true) -> Episode {
+    private func episode(_ number: Int, onDisk: Bool = true, filler: String? = nil) -> Episode {
         Episode(
             episode: number,
             name: nil,
@@ -90,7 +90,7 @@ struct EpisodeOrderTests {
             runtimeMinutes: nil,
             still: nil,
             files: onDisk ? [MediaFile(id: number, path: "e\(number).mkv", size: 1, modifiedAt: 0)] : [],
-            filler: nil
+            filler: filler
         )
     }
 
@@ -131,6 +131,34 @@ struct EpisodeOrderTests {
         let specials = Season(season: 0, episodes: [episode(1), episode(2)])
         #expect(EpisodeOrder.next(after: 1, in: specials, seasons: seasons) == .inSeason(episode(2)))
         #expect(EpisodeOrder.next(after: 2, in: specials, seasons: seasons) == .none)
+    }
+
+    @Test
+    func `skipping filler passes over filler and nothing else`() {
+        let season = Season(season: 1, episodes: [
+            episode(1), episode(2, filler: "filler"), episode(3, filler: "filler"),
+            episode(4, filler: "mixed"), episode(5, filler: "anime-canon"),
+        ])
+        #expect(EpisodeOrder.next(after: 1, in: season, seasons: seasons) == .inSeason(episode(2, filler: "filler")))
+        let afterOne = EpisodeOrder.next(after: 1, in: season, seasons: seasons, skippingFiller: true)
+        #expect(afterOne == .inSeason(episode(4, filler: "mixed")))
+        let afterFour = EpisodeOrder.next(after: 4, in: season, seasons: seasons, skippingFiller: true)
+        #expect(afterFour == .inSeason(episode(5, filler: "anime-canon")))
+    }
+
+    @Test
+    func `filler at the end of a season goes on to the next`() {
+        let season = Season(season: 1, episodes: [episode(1), episode(2, filler: "filler"), episode(3, filler: "filler")])
+        #expect(EpisodeOrder.next(after: 1, in: season, seasons: seasons, skippingFiller: true) == .firstOf(season: 3))
+    }
+
+    @Test
+    func `the first of a season skips filler too`() {
+        let season = Season(season: 3, episodes: [episode(1, filler: "filler"), episode(2)])
+        #expect(EpisodeOrder.first(in: season) == episode(1, filler: "filler"))
+        #expect(EpisodeOrder.first(in: season, skippingFiller: true) == episode(2))
+        let allFiller = Season(season: 3, episodes: [episode(1, filler: "filler")])
+        #expect(EpisodeOrder.first(in: allFiller, skippingFiller: true) == nil)
     }
 }
 

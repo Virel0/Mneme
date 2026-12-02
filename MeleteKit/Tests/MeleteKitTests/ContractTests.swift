@@ -108,6 +108,7 @@ struct ContractTests {
         ("PartyEntry", PartyEntry.self, []),
         ("PartyNameInput", PartyName.self, []),
         ("PartyOpenInput", PartyOpen.self, []),
+        ("SkipFillerState", SkipFillerState.self, []),
         ("FillerSource", FillerSource.self, []),
         ("TunnelDevices", TunnelDevices.self, []),
         ("TunnelDevice", TunnelDevice.self, []),
