@@ -28,6 +28,9 @@ public struct Party: Codable, Hashable, Sendable, Identifiable {
     public let place: PartyEntry?
     /// Its open session, if any.
     public let session: PartySession?
+    /// Whether its up next passes over filler, set by whoever made it; nil
+    /// from a Melete without it.
+    public let skipFiller: Bool?
 }
 
 /// A lasting party with what it would watch next and what it watched.
@@ -42,6 +45,7 @@ public struct PartyDetail: Codable, Hashable, Sendable, Identifiable {
     public let people: [PartyPerson]
     public let place: PartyEntry?
     public let session: PartySession?
+    public let skipFiller: Bool?
     /// Up to 10, most recent first.
     public let upNext: [PartyEntry]
     /// Up to 100, most recent first.
