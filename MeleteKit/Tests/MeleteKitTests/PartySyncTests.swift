@@ -54,7 +54,8 @@ struct PartySyncTests {
         WatchParty(
             id: 1, code: "ABCDEF", host: "host", fileId: 7, movieId: 3, seriesId: nil, season: nil, episode: nil,
             positionMs: positionMs, positionAt: positionAt, playing: playing, version: 1, guestMaxBitrate: nil,
-            held: false, waiting: [], guests: [], members: []
+            held: false, waiting: [], guests: [], members: [], upNext: nil, waits: nil, lastChange: nil, party: nil,
+            links: nil
         )
     }
 
