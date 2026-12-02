@@ -27,6 +27,7 @@ struct EpisodePicker: View {
     fileprivate enum Focus: Hashable {
         case season(Int)
         case markSeason
+        case skipFiller
         case episode(Int)
     }
 
@@ -105,7 +106,12 @@ struct EpisodePicker: View {
         ScrollView(.vertical) {
             LazyVStack(alignment: .leading, spacing: 28) {
                 if let season = model.selectedSeason {
-                    markSeasonButton(season)
+                    HStack(spacing: 18) {
+                        markSeasonButton(season)
+                        if let skips = model.skipFiller {
+                            skipFillerButton(skips)
+                        }
+                    }
 
                     ForEach(model.seasons[season]?.episodes.filter { !$0.files.isEmpty } ?? []) { episode in
                         EpisodeRow(
@@ -149,6 +155,21 @@ struct EpisodePicker: View {
             Task { await model.setSeasonWatched(season, !watched) }
         }
         .focused($focus, equals: .markSeason)
+    }
+
+    /// This account's Skip filler for the series, for a series with filler
+    /// data.
+    private func skipFillerButton(_ skips: Bool) -> some View {
+        HeroActionButton(
+            title: "Skip Filler",
+            systemImage: skips ? "checkmark.circle.fill" : "circle",
+            isProminent: false
+        ) {
+            Task { await model.setSkipFiller(!skips) }
+        }
+        .accessibilityValue(skips ? "On" : "Off")
+        .accessibilityHint("The next episode passes over filler")
+        .focused($focus, equals: .skipFiller)
     }
 }
 

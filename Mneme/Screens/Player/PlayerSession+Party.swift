@@ -66,11 +66,13 @@ extension PlayerSession {
     func followParty() async {
         for await party in parties.updates() {
             guard let party else {
+                lastPartySkipsFiller = nil
                 partyStartTask?.cancel()
                 engine?.setRate(rate)
                 continue
             }
             noteChange(in: party)
+            noteSkipFiller(in: party)
             followParty(party)
         }
     }
@@ -216,6 +218,19 @@ extension PlayerSession {
     func clearPartyUpNext() async {
         guard parties.isHost, partyHere?.upNext != nil else { return }
         await parties.setUpNext(file: nil, inSeconds: nil)
+    }
+
+    /// The party's Skip filler turned on or off: the host's player finds
+    /// what plays next again, unless it's already counting down to it.
+    private func noteSkipFiller(in party: WatchParty) {
+        let skips = party.party?.skipFiller == true
+        guard let last = lastPartySkipsFiller else {
+            lastPartySkipsFiller = skips
+            return
+        }
+        lastPartySkipsFiller = skips
+        guard skips != last, parties.isHost, partyHere != nil, nextCountdown == nil else { return }
+        Task { await findNext() }
     }
 
     // MARK: - Who's doing what

@@ -192,6 +192,20 @@ final class WatchParties {
         }
     }
 
+    /// The lasting party this session is of, as the account's list has it.
+    var lastingHere: Party? {
+        party?.party.flatMap { session in lasting.first { $0.id == session.id } }
+    }
+
+    /// Turns the lasting party's Skip filler on or off; its maker's alone.
+    /// The host's player hears of it with the party.
+    func setSkipFiller(_ skipFiller: Bool) async throws(MeleteError) {
+        guard let lasting = party?.party else { return }
+        _ = try await client.setPartySkipFiller(lasting.id, skipFiller)
+        await refresh()
+        await loadLasting()
+    }
+
     /// Asked afresh, which also sets the clock.
     func refresh() async {
         guard let party else { return }

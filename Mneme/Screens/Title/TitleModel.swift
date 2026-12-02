@@ -43,6 +43,9 @@ final class TitleModel {
     private(set) var similar: [AiPick] = []
     /// What is in the movie's file, for the details at the foot of the page.
     private(set) var fileInfo: FileInfo?
+    /// This account's Skip filler for the series: nil for a series without
+    /// filler data, or from a Melete without the switch.
+    private(set) var skipFiller: Bool?
 
     private let library: Library
     private var client: MeleteClient {
@@ -79,10 +82,28 @@ final class TitleModel {
 
             if summary.kind == .series {
                 await select(season: target?.season ?? seasonList.first?.season)
+                await loadSkipFiller()
             }
             await loadMore()
         } catch {
             self.error = error
+        }
+    }
+
+    private func loadSkipFiller() async {
+        guard series?.fillerSource != nil else { return }
+        skipFiller = try? await client.skipFiller(series: summary.ref.id).skipFiller
+    }
+
+    /// Turns Skip filler on or off for this series: the next episode, and
+    /// Next Up, pass over the episodes its filler data marks as filler.
+    func setSkipFiller(_ on: Bool) async {
+        guard let was = skipFiller else { return }
+        skipFiller = on
+        do {
+            skipFiller = try await client.setSkipFiller(series: summary.ref.id, on).skipFiller
+        } catch {
+            skipFiller = was
         }
     }
 
