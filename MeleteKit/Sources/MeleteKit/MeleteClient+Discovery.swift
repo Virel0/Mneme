@@ -31,6 +31,12 @@ public extension MeleteClient {
     /// playable, requested or requestable. Needs only a TMDB key on the
     /// server. Anime is among the series and movies: TMDB has no kind of its
     /// own for it.
+    /// For search memory: one of a search's results was opened, so it
+    /// moves up the next time the same words are searched for.
+    func noteOpened(_ titleID: Int, fromSearch search: Int) async throws(MeleteError) {
+        _ = try await send(Endpoint<NoContent>(.post, "api/v1/ai/search/\(search)/opened", json: OpenedResult(id: titleID)))
+    }
+
     func discoverSearch(_ query: String, kind: TitleKind) async throws(MeleteError) -> [DiscoverItem] {
         try await send(Endpoint(.get, "api/v1/discover/search", query: [
             URLQueryItem(name: "q", value: query),

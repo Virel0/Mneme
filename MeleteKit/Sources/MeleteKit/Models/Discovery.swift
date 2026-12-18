@@ -33,9 +33,21 @@ public struct AiSearch: Codable, Sendable {
     public let results: [ListItem]
     /// Every suggestion, here or not.
     public let suggested: [AiSuggestion]
+    /// This search's id, with the server's search memory on and something
+    /// found, for saying which result was opened (Melete 0.15).
+    public let search: Int?
 }
 
 /// A title from TMDB, marked by where it stands here.
+/// Which of a search's results was opened: its movie or series id.
+public struct OpenedResult: Codable, Sendable {
+    public let id: Int
+
+    public init(id: Int) {
+        self.id = id
+    }
+}
+
 public struct DiscoverItem: Codable, Hashable, Sendable, Identifiable {
 
     public enum State: String, Codable, Sendable {
