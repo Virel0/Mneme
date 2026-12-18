@@ -62,6 +62,48 @@ struct SegmentGuideTests {
     }
 
     @Test
+    func `recaps off offers no recap`() {
+        let guide = guide(intro: segment(200, 290), recap: segment(0, 60))
+        #expect(guide.skip(at: 10, recaps: .off) == nil)
+        #expect(guide.skip(at: 10)?.kind == .recap)
+    }
+
+    @Test
+    func `a recap running into the intro is one skip`() {
+        let guide = guide(intro: segment(63, 150), recap: segment(0, 60))
+        let offer = guide.skip(at: 10)
+        #expect(offer == SkipOffer(kind: .recap, end: 150, introStart: 63))
+        #expect(offer?.title == "Skip Recap and Intro")
+        // Offered to the recap's end, then the intro's own offer.
+        #expect(guide.skip(at: 59)?.kind == .recap)
+        #expect(guide.skip(at: 63)?.kind == .intro)
+    }
+
+    @Test
+    func `a recap further from the intro is its own skip`() {
+        #expect(guide(intro: segment(70, 150), recap: segment(0, 60)).skip(at: 10) == SkipOffer(kind: .recap, end: 60))
+    }
+
+    @Test
+    func `recaps skip by themselves only when automatic`() {
+        let recap = SkipOffer(kind: .recap, end: 60)
+        #expect(SegmentGuide.autoSkipEnd(for: recap, recaps: .manual, skipsIntros: true) == nil)
+        #expect(SegmentGuide.autoSkipEnd(for: recap, recaps: .automatic, skipsIntros: false) == 60)
+        let intro = SkipOffer(kind: .intro, end: 150)
+        #expect(SegmentGuide.autoSkipEnd(for: intro, recaps: .automatic, skipsIntros: false) == nil)
+        #expect(SegmentGuide.autoSkipEnd(for: intro, recaps: .off, skipsIntros: true) == 150)
+    }
+
+    @Test
+    func `a joined skip stops at an intro that is new or not skipped`() {
+        let joined = SkipOffer(kind: .recap, end: 150, introStart: 63)
+        #expect(SegmentGuide.autoSkipEnd(for: joined, recaps: .automatic, skipsIntros: true) == 150)
+        #expect(SegmentGuide.autoSkipEnd(for: joined, recaps: .automatic, skipsIntros: false) == 63)
+        let newIntro = SkipOffer(kind: .recap, end: 150, isNew: true, introStart: 63)
+        #expect(SegmentGuide.autoSkipEnd(for: newIntro, recaps: .automatic, skipsIntros: true) == 63)
+    }
+
+    @Test
     func `credits are never skipped`() {
         let guide = guide(credits: segment(1400, 1500))
         #expect(guide.skip(at: 1450) == nil)

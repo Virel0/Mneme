@@ -24,10 +24,14 @@ public struct SkipOffer: Hashable, Sendable {
     /// An intro this viewer hasn't played through: offered, but not skipped
     /// by itself.
     public var isNew = false
+    /// A recap that runs straight into the intro is one skip, to the
+    /// intro's end; this is where the intro starts, and `isNew` is the
+    /// intro's.
+    public var introStart: Double?
 
     public var title: String {
         switch kind {
-        case .recap: "Skip Recap"
+        case .recap: introStart == nil ? "Skip Recap" : "Skip Recap and Intro"
         case .intro: "Skip Intro"
         case .preview: "Skip Preview"
         }
@@ -52,15 +56,56 @@ public struct SegmentGuide: Sendable {
         self.duration = duration
     }
 
+    /// A recap ending this close before the intro's start runs straight
+    /// into it, as Melete's web player has it.
+    static let joinedSeconds: Double = 5
+
     /// The skip to offer at `time`, if any. Credits are not skipped: skipping
-    /// them ends the episode, which is the next-episode offer's job.
-    public func skip(at time: Double) -> SkipOffer? {
-        let candidates: [(SkipOffer.Kind, Segment?)] = [(.recap, segments.recap), (.intro, segments.intro), (.preview, segments.preview)]
+    /// them ends the episode, which is the next-episode offer's job. Recaps
+    /// are offered as the viewer has them (none when `off`), and a recap
+    /// running straight into the intro as one skip past both.
+    public func skip(at time: Double, recaps: RecapPreference.Recaps = .manual) -> SkipOffer? {
+        if recaps != .off, let recap = segments.recap, let offer = recapOffer(recap, at: time) {
+            return offer
+        }
+        let candidates: [(SkipOffer.Kind, Segment?)] = [(.intro, segments.intro), (.preview, segments.preview)]
         for (kind, segment) in candidates {
             guard let segment, segment.startSeconds <= time, time < segment.endSeconds - Self.minimumSkip else { continue }
             return SkipOffer(kind: kind, end: segment.endSeconds, isNew: segment.isNew)
         }
         return nil
+    }
+
+    private func recapOffer(_ recap: Segment, at time: Double) -> SkipOffer? {
+        if let intro = segments.intro {
+            let gap = intro.startSeconds - recap.endSeconds
+            if gap >= -1, gap <= Self.joinedSeconds {
+                // Offered until the recap ends; the intro's own offer follows.
+                guard recap.startSeconds <= time, time < recap.endSeconds else { return nil }
+                return SkipOffer(kind: .recap, end: intro.endSeconds, isNew: intro.isNew, introStart: intro.startSeconds)
+            }
+        }
+        guard recap.startSeconds <= time, time < recap.endSeconds - Self.minimumSkip else { return nil }
+        return SkipOffer(kind: .recap, end: recap.endSeconds)
+    }
+
+    /// Where the player jumps by itself for `offer`, or nil to leave it to
+    /// its button. Recaps follow the viewer's `recaps`, intros and previews
+    /// `skipsIntros`. An intro new to the viewer plays the first time, so a
+    /// recap and intro skipped together stop at the intro's start.
+    public static func autoSkipEnd(
+        for offer: SkipOffer,
+        recaps: RecapPreference.Recaps,
+        skipsIntros: Bool
+    ) -> Double? {
+        switch offer.kind {
+        case .recap:
+            guard recaps == .automatic else { return nil }
+            guard let introStart = offer.introStart else { return offer.end }
+            return skipsIntros && !offer.isNew ? offer.end : introStart
+        case .intro, .preview:
+            return skipsIntros && !offer.isNew ? offer.end : nil
+        }
     }
 
     /// When the next episode is offered: the credits' start, else a little

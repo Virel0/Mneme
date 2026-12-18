@@ -57,10 +57,20 @@ struct SettingsView: View {
                         get: { library.autoplayNext },
                         set: { on in Task { await library.setAutoplayNext(on) } }
                     ))
-                    Toggle("Skip intros, recaps and previews", isOn: Binding(
+                    Toggle(library.recapPreference == nil ? "Skip intros, recaps and previews" : "Skip intros and previews", isOn: Binding(
                         get: { library.autoSkip },
                         set: { on in Task { await library.setAutoSkip(on) } }
                     ))
+                    if library.recapPreference != nil {
+                        Picker("Recaps", selection: Binding(
+                            get: { library.recaps },
+                            set: { recaps in Task { await library.setRecaps(recaps) } }
+                        )) {
+                            Text("Off").tag(RecapPreference.Recaps.off)
+                            Text("Skip Button").tag(RecapPreference.Recaps.manual)
+                            Text("Skip Automatically").tag(RecapPreference.Recaps.automatic)
+                        }
+                    }
                     Picker("Quality", selection: $maxBitrate) {
                         ForEach(PlaybackPreferences.bitrateChoices, id: \.self) { bitrate in
                             Text(bitrate == 0 ? "Original" : "Up to \(bitrate / 1_000_000) Mbps").tag(bitrate)
@@ -85,7 +95,7 @@ struct SettingsView: View {
                     Text("Playback")
                 } footer: {
                     Text(
-                        "Credits are never skipped: the next episode is offered there instead. Over the quality chosen, Melete converts the film to fit. Preview clips play only on your home network. With Melete converting surround sound, a TrueHD or DTS soundtrack is converted by the server, lossless, instead of by this \(Self.device); TrueHD's Atmos is lost. Playing the next episode and skipping are kept by Melete for all your devices; the rest are kept on this \(Self.device)."
+                        "Credits are never skipped: the next episode is offered there instead. A recap that runs straight into the intro is skipped with it in one go. Over the quality chosen, Melete converts the film to fit. Preview clips play only on your home network. With Melete converting surround sound, a TrueHD or DTS soundtrack is converted by the server, lossless, instead of by this \(Self.device); TrueHD's Atmos is lost. Playing the next episode, skipping and recaps are kept by Melete for all your devices; the rest are kept on this \(Self.device)."
                     )
                 }
 

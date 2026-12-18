@@ -88,6 +88,7 @@ struct ContractTests {
         ("FavouriteState", FavouriteState.self, []),
         ("FileSegments", FileSegments.self, []),
         ("TrackPick", TrackPick.self, []),
+        ("RecapPreference", RecapPreference.self, []),
         ("WatchParty", WatchParty.self, []),
         ("WatchPartyAnswer", WatchPartyAnswer.self, []),
         ("ListenMember", WatchPartyMember.self, []),

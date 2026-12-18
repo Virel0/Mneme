@@ -219,6 +219,33 @@ public struct PlaybackSettings: Codable, Sendable {
     }
 }
 
+/// What's done about the viewer's recaps, kept by Melete apart from
+/// `autoSkip`, which covers intros and previews (Melete 0.13).
+public struct RecapPreference: Codable, Sendable {
+
+    /// Kept open, so a choice a newer server adds does not fail the request;
+    /// anything this app doesn't know is taken as `manual`, the default.
+    public struct Recaps: RawRepresentable, Codable, Hashable, Sendable {
+        public let rawValue: String
+        public init(rawValue: String) {
+            self.rawValue = rawValue
+        }
+
+        /// Nothing about recaps is shown or done.
+        public static let off = Recaps(rawValue: "off")
+        /// A Skip Recap button while one plays.
+        public static let manual = Recaps(rawValue: "manual")
+        /// Skipped by itself as it starts, once a play.
+        public static let automatic = Recaps(rawValue: "automatic")
+    }
+
+    public let recaps: Recaps
+
+    public init(recaps: Recaps) {
+        self.recaps = recaps
+    }
+}
+
 /// A change to the viewer's playback choices; what is left nil keeps its
 /// value.
 public struct PlaybackSettingsChange: Codable, Sendable {

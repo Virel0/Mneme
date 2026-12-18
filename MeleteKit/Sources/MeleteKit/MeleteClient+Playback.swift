@@ -36,6 +36,15 @@ public extension MeleteClient {
         try await send(Endpoint(.put, "api/v1/me/playback", json: change))
     }
 
+    /// What's done about the viewer's recaps (Melete 0.13).
+    func recaps() async throws(MeleteError) -> RecapPreference {
+        try await send(Endpoint(.get, "api/v1/me/playback/recaps"))
+    }
+
+    func setRecaps(_ recaps: RecapPreference.Recaps) async throws(MeleteError) -> RecapPreference {
+        try await send(Endpoint(.put, "api/v1/me/playback/recaps", json: RecapPreference(recaps: recaps)))
+    }
+
     func trickplay(file id: Int) async throws(MeleteError) -> Trickplay {
         try await send(Endpoint(.get, "api/v1/files/\(id)/trickplay"))
     }

@@ -38,7 +38,8 @@ final class PlayerSession {
         library.client
     }
 
-    /// Whether the viewer has recaps, intros and previews passed over.
+    /// Whether the viewer has intros and previews passed over; recaps are
+    /// `library.recaps`.
     var autoSkips: Bool {
         library.autoSkip
     }
@@ -170,7 +171,7 @@ final class PlayerSession {
     }
 
     var skipOffer: SkipOffer? {
-        guide?.skip(at: position)
+        guide?.skip(at: position, recaps: library.recaps)
     }
 
     // MARK: - Starting
