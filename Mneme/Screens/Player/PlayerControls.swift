@@ -38,7 +38,7 @@ struct PlayerControls: View {
             .allowsHitTesting(false)
 
             VStack(alignment: .leading, spacing: 0) {
-                Text(session.target.label)
+                Text(session.heading)
                     .font(.title3.weight(.semibold))
                     .shadow(radius: 8)
 

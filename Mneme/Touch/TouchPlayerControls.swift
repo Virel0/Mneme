@@ -66,7 +66,7 @@ struct TouchPlayerControls: View {
                 .contentShape(Rectangle())
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(session.target.label)
+                Text(session.heading)
                     .font(.headline)
                 if let waiting = session.partyWaitingLine {
                     Text(waiting)

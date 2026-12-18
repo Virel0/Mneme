@@ -190,7 +190,7 @@ struct TouchPlayerView: View {
         }
         .ignoresSafeArea()
         .accessibilityElement()
-        .accessibilityLabel(session.target.label)
+        .accessibilityLabel(session.heading)
         .accessibilityHint("Shows the controls")
         .accessibilityAddTraits(.allowsDirectInteraction)
     }
