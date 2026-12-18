@@ -162,7 +162,8 @@ struct TrackPicker: View {
             .joined(separator: " · ")
     }
 
-    /// "English · Forced", "French · SDH · external".
+    /// "English · Forced", "French · SDH · File", "English ·
+    /// Machine-made": a track Melete made or fetched says so in its title.
     static func title(of track: SubtitleTrack) -> String {
         let language = track.language.flatMap { Locale.current.localizedString(forLanguageCode: $0) } ?? track.title ?? "Unknown"
         var parts = [language]
@@ -175,7 +176,13 @@ struct TrackPicker: View {
         if let title = track.title, title != language {
             parts.append(title)
         }
-        if track.source != "embedded" {
+        if track.machineMade == true {
+            // Its title ("Machine-made", "Machine-translated") says so, but
+            // a track with none still has to.
+            if track.title == nil {
+                parts.append("Machine-made")
+            }
+        } else if track.fetched == nil, track.source != "embedded" {
             parts.append(track.source == "external" ? "File" : "OpenSubtitles")
         }
         return parts.joined(separator: " · ")
