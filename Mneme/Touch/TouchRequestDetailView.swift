@@ -35,6 +35,10 @@ struct TouchRequestDetailView: View {
     private var error: String?
     @State
     private var confirmsTakeBack = false
+    @State
+    private var confirmsCancel = false
+    @Environment(SessionStore.self)
+    private var sessions
 
     /// The request as the live list has it now.
     private var current: MediaRequest {
@@ -152,7 +156,10 @@ struct TouchRequestDetailView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(RequestDetailView.decision(current, verb: "Approved"))
                 .foregroundStyle(.secondary)
-            if current.progress == nil {
+            if current.isCancelled {
+                Text("Cancelled: Melete no longer looks for it.")
+                    .font(.headline)
+            } else if current.progress == nil {
                 Text("Melete isn't reporting how it's getting on.")
                     .foregroundStyle(.secondary)
             }
@@ -180,6 +187,25 @@ struct TouchRequestDetailView: View {
             TouchSeasonGrid(seasons: seasons)
                 .padding(.top, 8)
         }
+
+        if RequestDetailView.canCancel(current, isAdmin: sessions.current?.user.isAdmin == true) {
+            Button(role: .destructive) {
+                confirmsCancel = true
+            } label: {
+                Label("Cancel Request", systemImage: "xmark.circle")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            .disabled(isWorking)
+            .padding(.top, 14)
+            // On the button, so an iPad points its popover at it.
+            .confirmationDialog("Cancel this request?", isPresented: $confirmsCancel, titleVisibility: .visible) {
+                Button("Cancel Request", role: .destructive, action: cancel)
+            } message: {
+                Text(RequestDetailView.cancelMessage)
+            }
+        }
     }
 
     // MARK: - Actions
@@ -193,6 +219,15 @@ struct TouchRequestDetailView: View {
             } else {
                 dismiss()
             }
+            isWorking = false
+        }
+    }
+
+    private func cancel() {
+        isWorking = true
+        error = nil
+        Task {
+            error = await RequestDetailView.cancel(current, library: library)
             isWorking = false
         }
     }

@@ -167,13 +167,22 @@ struct ContractTests {
         ("QuickConnectApproved", QuickConnectApproved.self, []),
         ("WantedProgress", WantedProgress.self, ["kind", "wanted_id", "title", "download_id"]),
         ("RequestSeason", RequestSeason.self, []),
+        (
+            "Download",
+            ServerDownload.self,
+            [
+                "source", "infohash", "title", "wanted_album_id", "wanted_song_id", "season", "episode",
+                "progress", "size", "message", "added_at", "completed_at", "destination", "replaces",
+                "import_position", "copied", "superseded_by",
+            ]
+        ),
         ("RequestChange", RequestChange.self, []),
         (
             "Request",
             MediaRequest.self,
             [
                 "user_id", "service", "mb_artist_id", "mb_release_group_id", "mb_recording_id",
-                "wanted_id", "search_started",
+                "search_started",
                 "progress.kind", "progress.wanted_id", "progress.title", "progress.download_id",
             ]
         ),

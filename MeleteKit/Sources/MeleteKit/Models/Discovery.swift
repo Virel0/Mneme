@@ -140,6 +140,26 @@ public struct MediaRequest: Codable, Hashable, Sendable, Identifiable {
     public let decidedBy: String?
     /// For an approved series: each of its seasons and how it is getting on.
     public let seasons: [RequestSeason]?
+    /// What it became on the wanted list once approved; nil before, and
+    /// once it's been taken off the list, when Melete no longer follows it.
+    public let wantedId: Int?
+}
+
+/// One of Melete's downloads, as far as cancelling a request needs it
+/// (admins only).
+public struct ServerDownload: Codable, Hashable, Sendable, Identifiable {
+    public let id: Int
+    /// `downloading`, `completed` (waiting on the download server to be
+    /// copied home), `transferring`, `imported` or `failed`.
+    public let state: String
+    public let wantedMovieId: Int?
+    public let wantedSeriesId: Int?
+
+    /// Still on the download server, so removing it stops it: Melete
+    /// refuses to remove one being copied home or already in the library.
+    public var isRemovable: Bool {
+        state == "downloading" || state == "completed"
+    }
 }
 
 /// A season of an approved series request.
@@ -186,5 +206,11 @@ public extension MediaRequest {
     /// music, which Mneme neither plays nor shows.
     var isVideo: Bool {
         kind == "movie" || kind == "series"
+    }
+
+    /// Approved, then taken off the wanted list: Melete no longer looks
+    /// for it.
+    var isCancelled: Bool {
+        state == "approved" && wantedId == nil && isVideo
     }
 }

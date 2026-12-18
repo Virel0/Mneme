@@ -82,10 +82,12 @@ struct RequestsView: View {
         case waiting
         case arrived
         case declined
+        case cancelled
 
         init(of request: MediaRequest) {
             switch request.state {
             case "declined": self = .declined
+            case "approved" where request.isCancelled: self = .cancelled
             case "approved": self = request.progress?.step == "in_library" ? .arrived : .onTheWay
             default: self = .waiting
             }
@@ -97,6 +99,7 @@ struct RequestsView: View {
             case .waiting: "Waiting for Approval"
             case .arrived: "In the Library"
             case .declined: "Declined"
+            case .cancelled: "Cancelled"
             }
         }
     }

@@ -64,6 +64,28 @@ public extension MeleteClient {
         try await send(Endpoint(.put, "api/v1/requests/\(id)", json: RequestChange(season: season)))
     }
 
+    /// Every download, newest first (admins only).
+    func serverDownloads() async throws(MeleteError) -> [ServerDownload] {
+        try await send(Endpoint(.get, "api/v1/downloads"))
+    }
+
+    /// Removes a download still on the download server, and its torrent
+    /// from Deluge; what it downloaded stays there (admins only).
+    func removeDownload(_ id: Int) async throws(MeleteError) {
+        _ = try await send(Endpoint<NoContent>(
+            .delete,
+            "api/v1/downloads/\(id)",
+            query: [URLQueryItem(name: "from_deluge", value: "true")]
+        ))
+    }
+
+    /// Takes a movie or series off the wanted list: Melete stops looking
+    /// for it, and nothing on disk is touched (admins only).
+    func stopWanting(_ kind: TitleKind, _ wantedID: Int) async throws(MeleteError) {
+        let path = kind == .movie ? "movies" : "series"
+        _ = try await send(Endpoint<NoContent>(.delete, "api/v1/wanted/\(path)/\(wantedID)"))
+    }
+
     /// The viewer's own requests, newest first.
     func requests(limit: Int = 50) async throws(MeleteError) -> RequestPage {
         try await send(Endpoint(.get, "api/v1/requests", query: [URLQueryItem(name: "limit", value: String(limit))]))

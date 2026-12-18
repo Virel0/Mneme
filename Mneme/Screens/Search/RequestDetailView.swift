@@ -33,6 +33,10 @@ struct RequestDetailView: View {
     private var choosesSeason = false
     @State
     private var confirmsTakeBack = false
+    @State
+    private var confirmsCancel = false
+    @Environment(SessionStore.self)
+    private var sessions
 
     /// The request as the live list has it now.
     private var current: MediaRequest {
@@ -76,6 +80,11 @@ struct RequestDetailView: View {
         .confirmationDialog("Take back this request?", isPresented: $confirmsTakeBack) {
             Button("Take Back", role: .destructive, action: takeBack)
         }
+        .confirmationDialog("Cancel this request?", isPresented: $confirmsCancel) {
+            Button("Cancel Request", role: .destructive, action: cancel)
+        } message: {
+            Text(Self.cancelMessage)
+        }
     }
 
     // MARK: - State
@@ -115,9 +124,20 @@ struct RequestDetailView: View {
         default:
             Text(Self.decision(current, verb: "Approved"))
                 .foregroundStyle(.secondary)
-            if current.progress == nil {
+            if current.isCancelled {
+                Text("Cancelled: Melete no longer looks for it.")
+                    .font(.title3.bold())
+            } else if current.progress == nil {
                 Text("Melete isn't reporting how it's getting on.")
                     .foregroundStyle(.secondary)
+            }
+            if Self.canCancel(current, isAdmin: sessions.current?.user.isAdmin == true) {
+                HeroActionButton(title: "Cancel Request", systemImage: "xmark.circle", isProminent: false) {
+                    confirmsCancel = true
+                }
+                .disabled(isWorking)
+                .padding(.top, 12)
+                .focusSection()
             }
             if let progress = current.progress {
                 StepTrack(step: progress.step)
@@ -154,6 +174,15 @@ struct RequestDetailView: View {
         }
     }
 
+    private func cancel() {
+        isWorking = true
+        error = nil
+        Task {
+            error = await Self.cancel(current, library: library)
+            isWorking = false
+        }
+    }
+
     private func change(to season: Int?) {
         isWorking = true
         error = nil
@@ -173,6 +202,38 @@ struct RequestDetailView: View {
             return nil
         } catch .server(status: 409, _) {
             return "It has already been decided, so it can't be taken back."
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    static let cancelMessage = "Melete stops looking for it, and anything still downloading is removed. Nothing already in the library is deleted."
+
+    /// An admin can cancel an approved movie or series that hasn't all
+    /// arrived; a request still waiting is taken back instead.
+    static func canCancel(_ request: MediaRequest, isAdmin: Bool) -> Bool {
+        isAdmin && request.state == "approved" && request.wantedId != nil
+            && (request.kind == "movie" || request.kind == "series")
+            && request.progress?.step != "in_library"
+    }
+
+    /// Cancels an approved request: its downloads still on the download
+    /// server are removed, then the title comes off the wanted list, so
+    /// Melete stops looking for it. Returns what to say when it can't be.
+    static func cancel(_ request: MediaRequest, library: Library) async -> String? {
+        guard let wantedID = request.wantedId else { return nil }
+        let kind: TitleKind = request.kind == "movie" ? .movie : .series
+        do throws(MeleteError) {
+            let downloads = try await library.client.serverDownloads().filter { download in
+                download.isRemovable && (kind == .movie ? download.wantedMovieId : download.wantedSeriesId) == wantedID
+            }
+            for download in downloads {
+                try await library.client.removeDownload(download.id)
+            }
+            try await library.client.stopWanting(kind, wantedID)
+            return nil
+        } catch .forbidden {
+            return "Only an admin can cancel a request once it's approved."
         } catch {
             return error.localizedDescription
         }
