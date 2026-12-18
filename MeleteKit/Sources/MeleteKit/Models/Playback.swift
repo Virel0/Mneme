@@ -91,7 +91,8 @@ public struct AttachedFont: Codable, Hashable, Sendable, Identifiable {
 public struct SubtitleTrack: Codable, Hashable, Sendable, Identifiable {
     /// `s{index}` for an embedded stream, `x` and 8 hex digits for a file
     /// beside the video, `o` and 8 hex digits for one fetched from
-    /// OpenSubtitles.
+    /// OpenSubtitles, `m` for one made by Melete's local AI, `f` for
+    /// styled subtitles fetched from a feed.
     public let track: String
     /// `embedded`, `external` or `opensubtitles`.
     public let source: String
@@ -111,6 +112,21 @@ public struct SubtitleTrack: Codable, Hashable, Sendable, Identifiable {
     public let assUrl: String?
     public let file: String?
     public let encoding: String?
+    /// Made on the server by its local AI, from the video's speech or
+    /// translated from another subtitle; its lines can be wrong (Melete
+    /// 0.15). Nil for any other track.
+    public let machineMade: Bool?
+    /// Styled subtitles an admin had fetched for an anime episode that had
+    /// none (Melete 0.15). Nil for any other track.
+    public let fetched: Fetched?
+
+    public struct Fetched: Codable, Hashable, Sendable {
+        /// The feed's host.
+        public let from: String
+        /// The release it was taken from, as the feed names it.
+        public let release: String
+        public let fetchedAt: Int
+    }
 
     public var id: String {
         track

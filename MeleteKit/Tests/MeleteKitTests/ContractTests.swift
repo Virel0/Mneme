@@ -120,6 +120,8 @@ struct ContractTests {
         ("PlayResponse", PlayResponse.self, []),
         ("ProgressReport", ProgressReport.self, []),
         ("SubtitleTrack", SubtitleTrack.self, []),
+        ("MachineSubtitleTrack", SubtitleTrack.self, []),
+        ("FetchedStyledSubtitleTrack", SubtitleTrack.self, []),
         ("AttachedFont", AttachedFont.self, []),
         ("TrackChoice", TrackChoice.self, []),
         ("Trickplay", Trickplay.self, []),
