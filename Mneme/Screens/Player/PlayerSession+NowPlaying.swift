@@ -160,6 +160,7 @@ extension PlayerSession {
         ]
         let poster: String?
         let heading: String
+        var filler: FillerMark?
         switch target.title.kind {
         case .movie:
             guard let movie = try? await client.movie(target.title.id) else { return }
@@ -171,18 +172,20 @@ extension PlayerSession {
             let code = target.season.flatMap { season in
                 target.episode.flatMap { Format.episodeCode(season: season, episode: $0) }
             }
-            var name: String?
+            var episode: Episode?
             if let season = target.season, let number = target.episode {
-                name = try? await client.season(season, ofSeries: target.title.id)
-                    .episodes.first { $0.episode == number }?.name
+                episode = try? await client.season(season, ofSeries: target.title.id)
+                    .episodes.first { $0.episode == number }
             }
+            let name = episode?.name
+            filler = episode?.fillerMark
             info[MPMediaItemPropertyTitle] = name ?? code ?? series.title
             info[MPMediaItemPropertyArtist] = [series.title, name == nil ? nil : code].compactMap(\.self).joined(separator: " · ")
             poster = series.poster
             heading = [code, name].compactMap(\.self).joined(separator: " · ")
         }
         if self.target == target, !heading.isEmpty {
-            named = (target, heading)
+            named = (target, heading, filler)
         }
         if let image = await Self.artwork(poster, client: client) {
             info[MPMediaItemPropertyArtwork] = Self.artworkItem(image)

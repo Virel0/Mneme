@@ -54,10 +54,15 @@ final class PlayerSession {
         }
     }
 
+    /// Filler or mixed, for an episode the filler data marks so.
+    var fillerMark: FillerMark? {
+        named?.target == target ? named?.filler : nil
+    }
+
     private(set) var target: PlayTarget
-    /// The film's title, or the episode's code and name, once looked up
-    /// for the file playing.
-    var named: (target: PlayTarget, heading: String)?
+    /// The film's title, or the episode's code and name and what the
+    /// filler data says it is, once looked up for the file playing.
+    var named: (target: PlayTarget, heading: String, filler: FillerMark?)?
     private(set) var phase: Phase = .loading
     private(set) var play: PlayResponse?
     private(set) var subtitles: [SubtitleTrack] = []

@@ -38,9 +38,14 @@ struct PlayerControls: View {
             .allowsHitTesting(false)
 
             VStack(alignment: .leading, spacing: 0) {
-                Text(session.heading)
-                    .font(.title3.weight(.semibold))
-                    .shadow(radius: 8)
+                HStack(spacing: 16) {
+                    Text(session.heading)
+                        .font(.title3.weight(.semibold))
+                        .shadow(radius: 8)
+                    if let mark = session.fillerMark {
+                        FillerTag(mark: mark)
+                    }
+                }
 
                 if let waiting = session.partyWaitingLine {
                     Text(waiting)
