@@ -40,12 +40,17 @@ extension PlayerSession {
         }
     }
 
-    /// An intro the viewer hasn't heard plays, with its Skip button, and is
-    /// skipped by itself from the next time, as in Melete's web player.
+    /// Skips by itself what the viewer has skipped so, once a play, as in
+    /// Melete's web player: an intro they haven't heard plays, with its Skip
+    /// button, and is skipped from the next time. In a watch party nothing
+    /// is: the button moves everyone.
     private func autoSkipIfWanted() {
-        guard autoSkips, let offer = skipOffer, !offer.isNew, !autoSkipped.contains(offer.kind) else { return }
+        guard parties.party == nil, let offer = skipOffer, !autoSkipped.contains(offer.kind),
+              let end = SegmentGuide.autoSkipEnd(for: offer, recaps: library.recaps, skipsIntros: autoSkips)
+        else { return }
         autoSkipped.insert(offer.kind)
-        skip(offer)
+        PlaybackDiagnostics.shared.record("skip", "\(offer.kind.rawValue), by itself")
+        seek(to: end)
     }
 
     /// A new intro or credits played across its end, not skipped or seeked

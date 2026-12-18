@@ -99,10 +99,27 @@ final class Library {
         playbackSettings?.autoplayNext ?? PlaybackPreferences.autoPlayNext
     }
 
-    /// Pass over recaps, intros and previews without a press: the viewer's
-    /// choice in Melete, or this device's where the server doesn't keep it.
+    /// Pass over intros and previews without a press (and recaps, on a
+    /// server that doesn't keep a choice for them): the viewer's choice in
+    /// Melete, or this device's where the server doesn't keep it.
     var autoSkip: Bool {
         playbackSettings?.autoSkip ?? PlaybackPreferences.autoSkipIntros
+    }
+
+    /// What's done about recaps, as Melete keeps it for the viewer; nil
+    /// from a server older than 0.13, where `autoSkip` covers them.
+    private(set) var recapPreference: RecapPreference.Recaps?
+
+    /// What's done about recaps: the viewer's choice in Melete, else
+    /// skipped by themselves along with intros.
+    var recaps: RecapPreference.Recaps {
+        recapPreference ?? (autoSkip ? .automatic : .manual)
+    }
+
+    func setRecaps(_ recaps: RecapPreference.Recaps) async {
+        if let kept = try? await client.setRecaps(recaps) {
+            recapPreference = kept.recaps
+        }
     }
 
     /// Seconds the next episode is offered before it starts.
@@ -242,7 +259,10 @@ final class Library {
     /// those in the library. Melete answers only with discovery on; off, the
     /// row is simply not there.
     private func loadPlaybackSettings() async {
-        playbackSettings = try? await client.playbackSettings()
+        async let settings = try? client.playbackSettings()
+        async let recaps = try? client.recaps()
+        playbackSettings = await settings
+        recapPreference = await recaps?.recaps
         await carryOverAutoSkip()
     }
 
