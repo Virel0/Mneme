@@ -11,14 +11,15 @@ import Foundation
 
 public extension MeleteClient {
 
-    /// Whether AI features are on: only once an admin sets an OpenRouter key
-    /// on the server.
+    /// Whether AI features are on: once an admin sets an OpenRouter key on
+    /// the server, or turns on its local AI (Melete 0.15).
     func ai() async throws(MeleteError) -> AiAbout {
         try await send(Endpoint(.get, "api/v1/ai"))
     }
 
-    /// Titles found by describing them. Only the description leaves the
-    /// server; 30 an hour each.
+    /// Titles found by describing them. With the server's local AI
+    /// answering, nothing leaves the server and there's no hourly limit;
+    /// with OpenRouter, only the description leaves it, 30 an hour each.
     func aiSearch(_ query: String, kind: TitleKind) async throws(MeleteError) -> AiSearch {
         try await send(Endpoint(
             .post,

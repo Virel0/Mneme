@@ -10,7 +10,8 @@
 import Foundation
 
 public struct AiAbout: Codable, Sendable {
-    /// On once an admin sets an OpenRouter key.
+    /// On once an admin sets an OpenRouter key or turns on the server's
+    /// local AI.
     public let enabled: Bool
 }
 
