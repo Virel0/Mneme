@@ -112,10 +112,16 @@ struct SearchView: View {
 
         if let ai = model.ai {
             if !ai.movies.isEmpty {
-                TileRow(title: "Movies for \u{201C}\(ai.query)\u{201D}", items: ai.movies, shape: .portrait, open: router.open)
+                TileRow(title: "Movies for \u{201C}\(ai.query)\u{201D}", items: ai.movies, shape: .portrait) { summary in
+                    model.noteOpened(summary)
+                    router.open(summary)
+                }
             }
             if !ai.shows.isEmpty {
-                TileRow(title: "Shows for \u{201C}\(ai.query)\u{201D}", items: ai.shows, shape: .portrait, open: router.open)
+                TileRow(title: "Shows for \u{201C}\(ai.query)\u{201D}", items: ai.shows, shape: .portrait) { summary in
+                    model.noteOpened(summary)
+                    router.open(summary)
+                }
             }
             if ai.movies.isEmpty, ai.shows.isEmpty {
                 Text("Nothing in the library fits that description.")
