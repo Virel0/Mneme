@@ -118,10 +118,16 @@ struct TouchSearchView: View {
 
         if let ai = model.ai {
             if !ai.movies.isEmpty {
-                TouchTileRow(title: "Movies for \u{201C}\(ai.query)\u{201D}", items: ai.movies, shape: .portrait, open: router.open)
+                TouchTileRow(title: "Movies for \u{201C}\(ai.query)\u{201D}", items: ai.movies, shape: .portrait) { summary in
+                    model.noteOpened(summary)
+                    router.open(summary)
+                }
             }
             if !ai.shows.isEmpty {
-                TouchTileRow(title: "Shows for \u{201C}\(ai.query)\u{201D}", items: ai.shows, shape: .portrait, open: router.open)
+                TouchTileRow(title: "Shows for \u{201C}\(ai.query)\u{201D}", items: ai.shows, shape: .portrait) { summary in
+                    model.noteOpened(summary)
+                    router.open(summary)
+                }
             }
             if ai.movies.isEmpty, ai.shows.isEmpty {
                 Text("Nothing in the library fits that description.")
