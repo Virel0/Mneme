@@ -116,7 +116,8 @@ final class SearchModel {
     }
 
     /// Asks the AI for titles matching a description, movies and series
-    /// both. Only the description leaves the server.
+    /// both: the server's local AI, where nothing leaves the server, or
+    /// OpenRouter, where only the description does.
     func ask(_ query: String) async {
         let query = query.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return }
