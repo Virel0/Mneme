@@ -29,6 +29,9 @@ final class SearchModel {
         let query: String
         let movies: [TitleSummary]
         let shows: [TitleSummary]
+        /// The searches' ids, for the server's search memory.
+        let movieSearch: Int?
+        let showSearch: Int?
     }
 
     private let client: MeleteClient
@@ -128,7 +131,9 @@ final class SearchModel {
             ai = AiResults(
                 query: query,
                 movies: movies.results.map { TitleSummary($0, kind: .movie) },
-                shows: shows.results.map { TitleSummary($0, kind: .series) }
+                shows: shows.results.map { TitleSummary($0, kind: .series) },
+                movieSearch: movies.search,
+                showSearch: shows.search
             )
         } catch let error as MeleteError {
             aiError = if case .tooManyRequests = error {
@@ -138,6 +143,19 @@ final class SearchModel {
             }
         } catch {
             aiError = error.localizedDescription
+        }
+    }
+
+    /// One of the AI's results was opened: the server's search memory moves
+    /// it up the next time these words are searched for. Nothing is kept
+    /// with the memory off, and a failure changes nothing here.
+    func noteOpened(_ summary: TitleSummary) {
+        guard let ai else { return }
+        let search = summary.kind == .movie ? ai.movieSearch : ai.showSearch
+        guard let search else { return }
+        let client = client
+        Task {
+            try? await client.noteOpened(summary.ref.id, fromSearch: search)
         }
     }
 
