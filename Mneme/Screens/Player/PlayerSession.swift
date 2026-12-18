@@ -43,7 +43,26 @@ final class PlayerSession {
         library.autoSkip
     }
 
+    /// What the controls call what's playing: the film, or "S1:E56 ·
+    /// Name". Until that's known, the label of what started it (which may
+    /// be a button's "Resume S1:E56 · 12m left").
+    var heading: String {
+        if let named, named.target == target {
+            named.heading
+        } else {
+            target.label
+        }
+    }
+
+    /// Filler or mixed, for an episode the filler data marks so.
+    var fillerMark: FillerMark? {
+        named?.target == target ? named?.filler : nil
+    }
+
     private(set) var target: PlayTarget
+    /// The film's title, or the episode's code and name and what the
+    /// filler data says it is, once looked up for the file playing.
+    var named: (target: PlayTarget, heading: String, filler: FillerMark?)?
     private(set) var phase: Phase = .loading
     private(set) var play: PlayResponse?
     private(set) var subtitles: [SubtitleTrack] = []
