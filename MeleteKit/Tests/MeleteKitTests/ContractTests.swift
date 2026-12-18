@@ -111,10 +111,13 @@ struct ContractTests {
         ("PartyOpenInput", PartyOpen.self, []),
         ("SkipFillerState", SkipFillerState.self, []),
         ("FillerSource", FillerSource.self, []),
-        ("TunnelDevices", TunnelDevices.self, []),
+        // The tunnel's address comes with the device when it's added.
+        ("TunnelDevices", TunnelDevices.self, ["server"]),
         ("TunnelDevice", TunnelDevice.self, []),
         ("NewTunnelDevice", NewTunnelDevice.self, []),
-        ("TunnelDeviceAdded", TunnelDeviceAdded.self, []),
+        // For scanning from the WireGuard app; this app sets the tunnel up
+        // itself.
+        ("TunnelDeviceAdded", TunnelDeviceAdded.self, ["wireguard_config_qr"]),
         ("PlayResponse", PlayResponse.self, []),
         ("ProgressReport", ProgressReport.self, []),
         ("SubtitleTrack", SubtitleTrack.self, []),
@@ -122,7 +125,8 @@ struct ContractTests {
         ("TrackChoice", TrackChoice.self, []),
         ("Trickplay", Trickplay.self, []),
         ("DiagnosticsKept", DiagnosticsKept.self, []),
-        ("AiAbout", AiAbout.self, []),
+        // Music isn't played here.
+        ("AiAbout", AiAbout.self, ["sound_search"]),
         ("AiSearchRequest", AiSearchRequest.self, []),
         ("AiSuggestion", AiSuggestion.self, []),
         ("AiSearch", AiSearch.self, []),
