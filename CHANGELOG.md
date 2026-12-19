@@ -8,6 +8,25 @@ commit.
 
 ## [Unreleased]
 
+## [1.0 build 21] - 2026-12-19
+
+### Added
+- Lasting watch parties on Apple TV: a Watch Parties row on Home for the account's parties, and
+  the Together panel can start a named party, open one or join one. In a party, the host's
+  next-episode countdown is shared, and a short note says when someone else plays, pauses,
+  seeks or moves on.
+- Watch Together on iPhone and iPad, from a button in the player's top bar.
+- Skip Filler: a switch on a series with filler data, and one for a lasting party, so the next
+  episode passes over filler.
+- Recaps follow the Recaps setting in Settings: off, a Skip button, or skipped automatically.
+  A recap that runs into the intro is skipped in one go.
+- Admins can cancel an approved request from its page; it then shows as Cancelled.
+- Subtitles Melete's local AI made are labelled "Machine-made".
+
+### Changed
+- The player's info shows the episode's name, with its filler mark, instead of only its number.
+- Opening a result from AI search tells Melete, so it remembers what was useful.
+
 ## [1.0 build 20] - 2026-12-02
 
 ### Added
