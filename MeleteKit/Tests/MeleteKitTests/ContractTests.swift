@@ -128,7 +128,7 @@ struct ContractTests {
         ("Trickplay", Trickplay.self, []),
         ("DiagnosticsKept", DiagnosticsKept.self, []),
         // Music isn't played here.
-        ("AiAbout", AiAbout.self, ["sound_search"]),
+        ("AiAbout", AiAbout.self, ["sound_search", "features"]),
         ("AiSearchRequest", AiSearchRequest.self, []),
         ("AiSuggestion", AiSuggestion.self, []),
         ("AiSearch", AiSearch.self, []),
@@ -174,7 +174,7 @@ struct ContractTests {
             [
                 "source", "infohash", "title", "wanted_album_id", "wanted_song_id", "season", "episode",
                 "progress", "size", "message", "added_at", "completed_at", "destination", "replaces",
-                "import_position", "copied", "superseded_by",
+                "import_position", "copied", "superseded_by", "held", "placed",
             ]
         ),
         ("RequestChange", RequestChange.self, []),
