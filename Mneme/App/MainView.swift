@@ -43,6 +43,9 @@ struct MainView: View {
     private var lastActivity = Date.now
     @State
     private var cinematicSince = Date.distantPast
+    /// Where the next cinematic run begins among the hero's picks.
+    @State
+    private var cinematicNext = 0
     private static let idleAfter: TimeInterval = 45
 
     /// Raised each time focus arrives in the strip from the page, which
@@ -104,7 +107,7 @@ struct MainView: View {
         .disabled(isCinematic)
         .overlay {
             if isCinematic {
-                CinematicView(picks: heroPicks)
+                CinematicView(picks: heroPicks, next: $cinematicNext)
                     .transition(.opacity)
             }
         }
@@ -115,12 +118,24 @@ struct MainView: View {
             guard mayGoCinematic else { return }
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(5))
-                if !isCinematic, scenePhase != .background, !heroPicks.isEmpty,
+                // Only while the app is in front: under the Apple TV's own
+                // screensaver it is inactive, and a run started there played
+                // its trailers' sound behind the screensaver.
+                if !isCinematic, scenePhase == .active, !heroPicks.isEmpty,
                    Date.now.timeIntervalSince(lastActivity) >= Self.idleAfter
                 {
                     cinematicSince = .now
                     withAnimation(.easeInOut(duration: 1.2)) { isCinematic = true }
                 }
+            }
+        }
+        // The screensaver, Control Center or leaving the app ends a run, and
+        // its trailer with it. Back in front, the wait starts again.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                lastActivity = .now
+            } else if isCinematic {
+                isCinematic = false
             }
         }
         .task {

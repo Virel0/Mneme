@@ -25,6 +25,7 @@ enum PlaybackPreferences {
     static let previewClipsKey = "previewClips"
     static let meleteConvertsAudioKey = "meleteConvertsAudio"
     static let previewSoundKey = "previewSound"
+    static let idleSoundKey = "idleSound"
 
     /// Start the next episode when the credits have counted down. On unless
     /// turned off.
@@ -50,6 +51,12 @@ enum PlaybackPreferences {
     /// volume. On unless turned off.
     static var previewSound: Bool {
         UserDefaults.standard.object(forKey: previewSoundKey) as? Bool ?? true
+    }
+
+    /// Play the trailers on Home's idle screen with their sound, where
+    /// preview clips have theirs. On unless turned off.
+    static var idleSound: Bool {
+        previewSound && (UserDefaults.standard.object(forKey: idleSoundKey) as? Bool ?? true)
     }
 
     /// Have Melete convert a soundtrack the Apple TV can't play itself
