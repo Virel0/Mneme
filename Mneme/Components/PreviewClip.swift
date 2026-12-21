@@ -51,7 +51,13 @@ final class PreviewClip {
 
     /// Plays the trailer file when given one, else a clip of the title.
     /// `wholeTrailer` lets a trailer run past the usual limit to its end.
-    func start(for summary: TitleSummary, client: MeleteClient, trailerFile: Int? = nil, wholeTrailer: Bool = false) {
+    func start(
+        for summary: TitleSummary,
+        client: MeleteClient,
+        trailerFile: Int? = nil,
+        wholeTrailer: Bool = false,
+        sound: Bool = PlaybackPreferences.previewSound
+    ) {
         stop()
         guard PlaybackPreferences.previewClips, !UIAccessibility.isReduceMotionEnabled else { return }
         guard client.baseURL.isOnHomeNetwork else {
@@ -65,7 +71,7 @@ final class PreviewClip {
         task = Task { [weak self] in
             try? await Task.sleep(for: Self.delay)
             guard !Task.isCancelled else { return }
-            await self?.play(summary, trailerFile: trailerFile, wholeTrailer: wholeTrailer, client: client)
+            await self?.play(summary, trailerFile: trailerFile, wholeTrailer: wholeTrailer, sound: sound, client: client)
         }
     }
 
@@ -79,7 +85,7 @@ final class PreviewClip {
 
     /// Each step that can fail says so in the diagnostics report: a clip
     /// that doesn't start otherwise leaves no trace.
-    private func play(_ summary: TitleSummary, trailerFile: Int?, wholeTrailer: Bool, client: MeleteClient) async {
+    private func play(_ summary: TitleSummary, trailerFile: Int?, wholeTrailer: Bool, sound: Bool, client: MeleteClient) async {
         let diagnostics = PlaybackDiagnostics.shared
         let source: (file: Int, start: Double, length: Duration, what: String)
         if let file = trailerFile {
@@ -140,7 +146,7 @@ final class PreviewClip {
         engine.play()
         self.engine = engine
         isPlaying = true
-        if PlaybackPreferences.previewSound {
+        if sound {
             for step in 1 ... 10 {
                 try? await Task.sleep(for: .milliseconds(120))
                 guard !Task.isCancelled, self.engine === engine else { return }

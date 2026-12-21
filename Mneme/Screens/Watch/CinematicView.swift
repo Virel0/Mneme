@@ -16,18 +16,29 @@ import SwiftUI
 /// corner, crossfading to the next after 40 seconds, or once its trailer has
 /// played to the end: nobody is busy with anything else. After twelve, as
 /// many as the hero holds, it rests on the last picture, with nothing
-/// playing, so the Apple TV's own screensaver can come.
+/// playing, so the Apple TV's own screensaver can come. Each time it comes
+/// back it carries on from the pick after the last one it began, so the
+/// same trailer doesn't open it every time.
 struct CinematicView: View {
 
     @Environment(Library.self)
     private var library
 
     let picks: [TitleSummary]
+    /// The pick to begin with, moved on as each one begins.
+    @Binding
+    var next: Int
 
     @State
-    private var index = 0
+    private var index: Int
     @State
     private var clip = PreviewClip()
+
+    init(picks: [TitleSummary], next: Binding<Int>) {
+        self.picks = picks
+        _next = next
+        _index = State(initialValue: next.wrappedValue)
+    }
 
     private static let each: Duration = .seconds(40)
     private static let most = 12
@@ -74,11 +85,13 @@ struct CinematicView: View {
         .task {
             for shown in 0 ..< Self.most {
                 guard !Task.isCancelled, let pick else { return }
+                next = index + 1
                 clip.start(
                     for: pick,
                     client: library.client,
                     trailerFile: Self.trailerFile(of: pick, library: library),
-                    wholeTrailer: true
+                    wholeTrailer: true,
+                    sound: PlaybackPreferences.idleSound
                 )
                 try? await Task.sleep(for: Self.each)
                 // The clip stops itself at its end.

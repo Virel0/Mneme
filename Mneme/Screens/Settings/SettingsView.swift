@@ -35,6 +35,8 @@ struct SettingsView: View {
     private var previewSound = true
     @AppStorage(PlaybackPreferences.previewClipsKey)
     private var previewClips = true
+    @AppStorage(PlaybackPreferences.idleSoundKey)
+    private var idleSound = true
     @AppStorage(SessionStore.asksWhoIsWatchingKey)
     private var asksWhoIsWatching = true
 
@@ -90,6 +92,10 @@ struct SettingsView: View {
                     Toggle(Self.previewClipsTitle, isOn: $previewClips)
                     Toggle("Sound in preview clips", isOn: $previewSound)
                         .disabled(!previewClips)
+                    #if os(tvOS)
+                    Toggle("Sound on the idle screen", isOn: $idleSound)
+                        .disabled(!previewClips || !previewSound)
+                    #endif
                     Toggle("Melete converts surround sound", isOn: $meleteConvertsAudio)
                 } header: {
                     Text("Playback")
