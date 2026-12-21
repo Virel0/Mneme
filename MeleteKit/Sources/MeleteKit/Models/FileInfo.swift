@@ -34,6 +34,8 @@ public struct AudioStream: Codable, Hashable, Sendable {
     public let language: String?
     public let title: String?
     public let `default`: Bool
+    /// Bits per sample, where ffprobe gives it (Melete 0.16).
+    public let bitDepth: Int?
 }
 
 public struct MediaInfo: Codable, Hashable, Sendable {
