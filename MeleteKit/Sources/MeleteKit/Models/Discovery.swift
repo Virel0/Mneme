@@ -11,8 +11,23 @@ import Foundation
 
 public struct AiAbout: Codable, Sendable {
     /// On once an admin sets an OpenRouter key or turns on the server's
-    /// local AI.
+    /// local AI, for any of its features.
     public let enabled: Bool
+    /// Each feature, on only when it will answer (Melete 0.16).
+    public let features: AiFeatures?
+}
+
+public struct AiFeatures: Codable, Sendable {
+    /// Finding movies and series by description.
+    public let search: AiFeatureState
+}
+
+public struct AiFeatureState: Codable, Sendable {
+    /// Whether it can be asked for now, and will answer.
+    public let available: Bool
+    /// `local` for the server's own AI, with nothing sent anywhere, or
+    /// `openrouter`; nil when it isn't available.
+    public let engine: String?
 }
 
 public struct AiSearchRequest: Codable, Sendable {

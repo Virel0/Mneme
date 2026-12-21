@@ -59,7 +59,10 @@ final class SearchModel {
         async let trendingMovies = try? client.trending(kind: .movie)
         async let trendingSeries = try? client.trending(kind: .series)
 
-        aiEnabled = await ai?.enabled ?? false
+        // Melete 0.16 says whether search itself will answer: `enabled` is
+        // on for any AI feature, music's included.
+        let about = await ai
+        aiEnabled = about?.features?.search.available ?? about?.enabled ?? false
         self.requests = await (requests?.items ?? []).filter(\.isVideo)
         // Refused unless discovery is on in Melete; then the row is left out.
         self.trending = await Self.interleaved(trendingMovies ?? [], trendingSeries ?? [])
