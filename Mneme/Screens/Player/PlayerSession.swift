@@ -238,7 +238,7 @@ final class PlayerSession {
         async let listed = client.subtitles(file: target.fileID)
 
         do {
-            let play = try await client.play(file: target.fileID)
+            let play = try await client.play(file: target.fileID, as: target.playedAs)
             guard let url = client.url(for: play.streamUrl) else {
                 phase = .failed("Melete gave an address the player cannot open.")
                 return
