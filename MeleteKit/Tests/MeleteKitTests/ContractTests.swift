@@ -128,7 +128,15 @@ struct ContractTests {
         ("Trickplay", Trickplay.self, []),
         ("DiagnosticsKept", DiagnosticsKept.self, []),
         // Music isn't played here.
-        ("AiAbout", AiAbout.self, ["sound_search", "features"]),
+        (
+            "AiAbout",
+            AiAbout.self,
+            [
+                "sound_search", "features.music_search", "features.mixes", "features.picks", "features.sound_search",
+                "features.subtitle_translation", "features.speech_subtitles", "features.search.device",
+            ]
+        ),
+        ("AiFeatureState", AiFeatureState.self, ["device"]),
         ("AiSearchRequest", AiSearchRequest.self, []),
         ("AiSuggestion", AiSuggestion.self, []),
         ("AiSearch", AiSearch.self, []),
