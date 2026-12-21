@@ -31,6 +31,7 @@ public struct AudioStream: Codable, Hashable, Sendable {
     public let profile: String?
     public let channels: Int?
     public let channelLayout: String?
+    public let bitDepth: Int?
     public let language: String?
     public let title: String?
     public let `default`: Bool
