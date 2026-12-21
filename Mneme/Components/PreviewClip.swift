@@ -129,7 +129,15 @@ final class PreviewClip {
         options.displayCriteriaOwner = .host
         engine.volume = 0
         do {
-            try await engine.load(url: url, startPosition: source.start, options: options)
+            // The audio Melete picked for the viewer (their languages, or
+            // what they chose earlier in the series), as the player plays,
+            // rather than the file's default track.
+            try await engine.load(
+                url: url,
+                startPosition: source.start,
+                options: options,
+                audioSourceStreamIndex: play.tracks?.audio.map(Int32.init)
+            )
         } catch {
             // Stopped because focus moved on: not a failure worth a line.
             if !(error is CancellationError) {
