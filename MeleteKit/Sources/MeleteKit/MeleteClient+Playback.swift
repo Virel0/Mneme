@@ -12,9 +12,12 @@ import Foundation
 public extension MeleteClient {
 
     /// A stream link for a file, where to resume, its skippable parts and
-    /// the tracks chosen for this viewer.
-    func play(file id: Int) async throws(MeleteError) -> PlayResponse {
-        try await send(Endpoint(.post, "api/v1/files/\(id)/play"))
+    /// the tracks chosen for this viewer. Said what it's played as, Melete
+    /// 0.16 refuses a file that isn't one of that title's or episode's (409),
+    /// as when it has since been counted as another episode; an older
+    /// Melete doesn't check.
+    func play(file id: Int, as playedAs: PlayedAs? = nil) async throws(MeleteError) -> PlayResponse {
+        try await send(Endpoint(.post, "api/v1/files/\(id)/play", query: playedAs?.query ?? []))
     }
 
     /// Sent every few seconds while playing and when stopping. Reaching 90%
@@ -117,4 +120,27 @@ public enum SeenSegment: String, Encodable, Sendable {
 
 private struct SeenSegmentBody: Encodable, Sendable {
     let kind: SeenSegment
+}
+
+/// What a file is played as: a movie, a series, or one of its episodes.
+public enum PlayedAs: Hashable, Sendable {
+    case movie(Int)
+    case series(Int)
+    /// The season and episode in the order the series follows.
+    case episode(series: Int, season: Int, episode: Int)
+
+    var query: [URLQueryItem] {
+        switch self {
+        case let .movie(id):
+            [URLQueryItem(name: "movie", value: String(id))]
+        case let .series(id):
+            [URLQueryItem(name: "series", value: String(id))]
+        case let .episode(series, season, episode):
+            [
+                URLQueryItem(name: "series", value: String(series)),
+                URLQueryItem(name: "season", value: String(season)),
+                URLQueryItem(name: "episode", value: String(episode)),
+            ]
+        }
+    }
 }

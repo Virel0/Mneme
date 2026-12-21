@@ -28,6 +28,22 @@ struct PlayTarget: Hashable, Sendable {
     /// A download on this device to play instead of the server's file.
     var downloadID: UUID?
 
+    /// What the player tells Melete the file is played as, so a file since
+    /// counted as another episode, from a list drawn before, isn't played
+    /// as this one. Extras aren't checked.
+    var playedAs: PlayedAs {
+        switch title.kind {
+        case .movie:
+            .movie(title.id)
+        case .series:
+            if let season, let episode {
+                .episode(series: title.id, season: season, episode: episode)
+            } else {
+                .series(title.id)
+            }
+        }
+    }
+
     /// What the summary itself says, when that is enough: the episode the
     /// home says is next or partway through, or the movie's file last played.
     static func known(for summary: TitleSummary) -> PlayTarget? {
