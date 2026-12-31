@@ -146,7 +146,7 @@ struct ContractTests {
             NewRequest.self,
             [
                 "mb_artist_id", "mb_release_group_id", "mb_recording_id", "title", "artist", "library_id",
-                "profile_id", "music_profile_id", "monitored", "search_now", "seasons",
+                "profile_id", "music_profile_id", "monitored", "search_now", "seasons", "deezer_id",
             ]
         ),
         ("CastMember", CastMember.self, []),
@@ -156,15 +156,22 @@ struct ContractTests {
         ("Collection", MovieCollection.self, []),
         ("CollectionSummary", CollectionSummary.self, []),
         ("Person", Person.self, []),
-        ("VideoStream", VideoStream.self, ["dolby_vision"]),
+        ("VideoStream", VideoStream.self, ["dolby_vision", "interlaced"]),
         ("AudioStream", AudioStream.self, []),
-        ("MediaInfo", MediaInfo.self, ["subtitles", "video[].dolby_vision"]),
+        ("MediaInfo", MediaInfo.self, ["subtitles", "video[].dolby_vision", "video[].interlaced"]),
         (
             "FileInfo",
             FileInfo.self,
-            ["modified_at", "trickplay", "subtitle_search", "offline", "media.subtitles", "media.video[].dolby_vision"]
+            [
+                "modified_at", "trickplay", "subtitle_search", "offline", "media.subtitles",
+                "media.video[].dolby_vision", "media.video[].interlaced",
+            ]
         ),
-        ("TranscodeRequest", TranscodeRequest.self, ["audio_mode"]),
+        (
+            "TranscodeRequest",
+            TranscodeRequest.self,
+            ["audio_mode", "avc_fmp4", "dolby_vision_fallback", "dolby_vision_profile_7"]
+        ),
         ("TranscodeResponse", TranscodeResponse.self, []),
         ("Languages", Languages.self, []),
         ("KindLanguages", KindLanguages.self, []),
@@ -183,6 +190,7 @@ struct ContractTests {
                 "source", "infohash", "title", "wanted_album_id", "wanted_song_id", "season", "episode",
                 "progress", "size", "message", "added_at", "completed_at", "destination", "replaces",
                 "import_position", "copied", "superseded_by", "held", "placed",
+                "wanted_book_id", "wanted_comic_id", "preview", "audio_cue",
             ]
         ),
         ("RequestChange", RequestChange.self, []),

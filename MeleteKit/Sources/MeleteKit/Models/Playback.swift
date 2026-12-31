@@ -67,11 +67,15 @@ public struct ProgressReport: Codable, Sendable {
     /// The viewer chose to start over, so a position near the start replaces
     /// a later saved one.
     public let restart: Bool
+    /// The language of the audio playing, as the file names it (`jpn`), for
+    /// the viewer's own stats (Melete 0.17).
+    public let audioLanguage: String?
 
-    public init(positionSeconds: Double, durationSeconds: Double?, restart: Bool) {
+    public init(positionSeconds: Double, durationSeconds: Double?, restart: Bool, audioLanguage: String?) {
         self.positionSeconds = positionSeconds
         self.durationSeconds = durationSeconds
         self.restart = restart
+        self.audioLanguage = audioLanguage
     }
 }
 

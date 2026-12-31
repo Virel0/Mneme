@@ -159,6 +159,9 @@ public struct MediaRequest: Codable, Hashable, Sendable, Identifiable {
     /// What it became on the wanted list once approved; nil before, and
     /// once it's been taken off the list, when Melete no longer follows it.
     public let wantedId: Int?
+    /// Why it still waits although its asker's requests are approved at
+    /// once, in words (Melete 0.17).
+    public let waitsBecause: String?
 }
 
 /// One of Melete's downloads, as far as cancelling a request needs it
