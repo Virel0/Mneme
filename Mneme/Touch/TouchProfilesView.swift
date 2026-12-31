@@ -15,6 +15,16 @@ import SwiftUI
 /// and signing out.
 struct TouchProfilesView: View {
 
+    /// A page about what was watched, over this one with a stack of its own.
+    private enum LookingBack: Identifiable {
+        case replay
+        case stats
+
+        var id: Self {
+            self
+        }
+    }
+
     @Environment(SessionStore.self)
     private var sessions
     @Environment(Library.self)
@@ -29,7 +39,7 @@ struct TouchProfilesView: View {
     @State
     private var choosesPicture = false
     @State
-    private var showsReplay = false
+    private var lookingBack: LookingBack?
     @State
     private var confirmsSignOut = false
 
@@ -45,9 +55,15 @@ struct TouchProfilesView: View {
                 Section {
                     if sessions.current != nil {
                         Button {
-                            showsReplay = true
+                            lookingBack = .replay
                         } label: {
                             Label("Your Replay", systemImage: "sparkles")
+                        }
+
+                        Button {
+                            lookingBack = .stats
+                        } label: {
+                            Label("Your Stats", systemImage: "chart.bar")
                         }
 
                         Button {
@@ -111,14 +127,19 @@ struct TouchProfilesView: View {
                     }
             }
         }
-        .fullScreenCover(isPresented: $showsReplay) {
+        .fullScreenCover(item: $lookingBack) { page in
             TouchStack {
-                ReplayView(year: nil)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button(role: .close) { showsReplay = false }
-                        }
+                Group {
+                    switch page {
+                    case .replay: ReplayView(year: nil)
+                    case .stats: StatsView()
                     }
+                }
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(role: .close) { lookingBack = nil }
+                    }
+                }
             }
         }
         .sheet(isPresented: $showsSettings) {

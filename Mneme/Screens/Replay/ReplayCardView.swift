@@ -428,88 +428,30 @@ struct ReplayPoster: View {
 
 // MARK: - Figures
 
-/// A name, a bar as long as its share of the longest, and its time.
-struct TimeBar: Identifiable {
-    let name: String
-    let minutes: Int
-
-    var id: String {
-        name
-    }
-}
-
-struct TimeBars: View {
-
-    let bars: [TimeBar]
-    var font = ReplayMetrics.words
-
-    #if os(tvOS)
-    private static let height: CGFloat = 16
-    private static let spacing: CGFloat = 26
-    #else
-    private static let height: CGFloat = 8
-    private static let spacing: CGFloat = 14
-    #endif
-
-    var body: some View {
-        let most = max(bars.map(\.minutes).max() ?? 1, 1)
-        VStack(alignment: .leading, spacing: Self.spacing) {
-            ForEach(bars) { bar in
-                VStack(alignment: .leading, spacing: Self.spacing / 3) {
-                    HStack {
-                        Text(bar.name)
-                            .lineLimit(1)
-                        Spacer(minLength: 12)
-                        Text(Format.shortTime(minutes: bar.minutes))
-                            .foregroundStyle(.secondary)
-                            .monospacedDigit()
-                    }
-                    .font(font)
-                    GeometryReader { proxy in
-                        Capsule()
-                            .fill(Color.mnemeViolet)
-                            .frame(width: max(Self.height, proxy.size.width * CGFloat(bar.minutes) / CGFloat(most)))
-                    }
-                    .frame(height: Self.height)
-                    .background(.white.opacity(0.1), in: Capsule())
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-/// The year's months as columns, the fullest in the wordmark's cyan.
+/// The year's months as columns.
 private struct MonthColumns: View {
 
     let months: YearReplay.Months
 
     #if os(tvOS)
     private static let height: CGFloat = 320
-    private static let spacing: CGFloat = 22
     #else
     private static let height: CGFloat = 180
-    private static let spacing: CGFloat = 6
     #endif
 
     var body: some View {
-        let most = max(months.minutes.max() ?? 1, 1)
-        HStack(alignment: .bottom, spacing: Self.spacing) {
-            ForEach(Array(months.minutes.enumerated()), id: \.offset) { index, minutes in
-                let isFullest = index + 1 == months.fullest
-                VStack(spacing: 8) {
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(isFullest ? Color.mnemeCyan : Color.mnemeViolet)
-                        .frame(height: max(3, Self.height * CGFloat(minutes) / CGFloat(most)))
-                    Text(ReplayCardView.month(index + 1, .narrow))
-                        .font(ReplayMetrics.note.weight(isFullest ? .bold : .regular))
-                        .foregroundStyle(isFullest ? .primary : .secondary)
-                }
-                .accessibilityElement()
-                .accessibilityLabel("\(ReplayCardView.month(index + 1, .wide)), \(Format.shortTime(minutes: minutes))")
-            }
-        }
+        TimeColumns(
+            columns: months.minutes.enumerated().map { index, minutes in
+                TimeColumns.Column(
+                    id: index,
+                    label: ReplayCardView.month(index + 1, .narrow),
+                    name: ReplayCardView.month(index + 1, .wide),
+                    minutes: minutes
+                )
+            },
+            fullest: months.fullest - 1,
+            height: Self.height
+        )
     }
 }
 

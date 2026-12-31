@@ -149,6 +149,10 @@ struct TouchStack<Root: View>: View {
                         TouchCollectionsView()
                     case let .replay(year):
                         ReplayView(year: year)
+                    case .stats:
+                        StatsView()
+                    case let .ranking(kind):
+                        RankingView(kind: kind)
                     }
                 }
         }

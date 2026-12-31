@@ -46,6 +46,23 @@ extension Format {
         date.formatted(.dateTime.day().month(.wide))
     }
 
+    /// "13 February 2028".
+    static func fullDate(_ date: Date) -> String {
+        date.formatted(.dateTime.day().month(.wide).year())
+    }
+
+    /// "That's 22 hours more than by this day in 2027.", or nil with nothing
+    /// to compare.
+    static func compared(minutes: Int, with before: Int, _ words: String) -> String? {
+        guard before > 0 else { return nil }
+        let apart = abs(minutes - before)
+        if apart < 30 {
+            return "That's about as much as \(words)."
+        }
+        let about = apart < 600 ? longTime(minutes: apart) : count(Int((Double(apart) / 60).rounded()), "hour")
+        return "That's \(about) \(minutes > before ? "more" : "less") than \(words)."
+    }
+
     /// "Sunday 13 February".
     static func weekdayAndDay(_ date: Date) -> String {
         date.formatted(.dateTime.weekday(.wide).day().month(.wide))

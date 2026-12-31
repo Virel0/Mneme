@@ -96,7 +96,7 @@ struct RequestRow: View {
 }
 
 /// A heading over a sideways row of poster cards.
-private struct PosterStrip<Item: Identifiable, Card: View>: View {
+struct PosterStrip<Item: Identifiable, Card: View>: View {
 
     let title: String
     let items: [Item]

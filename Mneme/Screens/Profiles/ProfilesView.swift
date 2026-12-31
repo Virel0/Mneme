@@ -71,6 +71,11 @@ struct ProfilesView: View {
                             router.replay(nil)
                         }
 
+                        HeroActionButton(title: "Your Stats", systemImage: "chart.bar", isProminent: false) {
+                            dismiss()
+                            router.stats()
+                        }
+
                         HeroActionButton(title: "Change Picture", systemImage: "person.crop.square", isProminent: false) {
                             choosesPicture = true
                         }

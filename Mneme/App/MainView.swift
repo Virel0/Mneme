@@ -101,6 +101,10 @@ struct MainView: View {
                     CollectionsView()
                 case let .replay(year):
                     ReplayView(year: year)
+                case .stats:
+                    StatsView()
+                case let .ranking(kind):
+                    RankingView(kind: kind)
                 }
             }
         }
