@@ -492,13 +492,23 @@ final class PlayerSession {
         // Kept with the download, and sent from there when the server can
         // be reached.
         if let id = target.downloadID {
-            DownloadStore.shared.record(position: position, duration: duration > 0 ? duration : nil, of: id)
+            DownloadStore.shared.record(
+                position: position,
+                duration: duration > 0 ? duration : nil,
+                audioLanguage: audioLanguage,
+                of: id
+            )
             return
         }
         #endif
         _ = try? await client.reportProgress(
             file: target.fileID,
-            ProgressReport(positionSeconds: position, durationSeconds: duration > 0 ? duration : nil, restart: target.restarts)
+            ProgressReport(
+                positionSeconds: position,
+                durationSeconds: duration > 0 ? duration : nil,
+                restart: target.restarts,
+                audioLanguage: audioLanguage
+            )
         )
     }
 

@@ -197,10 +197,11 @@ final class DownloadStore {
 
     /// Where the viewer is in a download, kept here and sent to the server
     /// when it can be.
-    func record(position: Double, duration: Double?, of id: UUID) {
+    func record(position: Double, duration: Double?, audioLanguage: String?, of id: UUID) {
         update(id) {
             $0.position = position
             $0.duration = duration ?? $0.duration
+            $0.audioLanguage = audioLanguage ?? $0.audioLanguage
             $0.positionUnsent = true
         }
         guard let download = download(id) else { return }
@@ -209,7 +210,12 @@ final class DownloadStore {
 
     private func sendPosition(of download: Download) async {
         guard download.positionUnsent, let client = clients[download.sessionID] else { return }
-        let report = ProgressReport(positionSeconds: download.position, durationSeconds: download.duration, restart: false)
+        let report = ProgressReport(
+            positionSeconds: download.position,
+            durationSeconds: download.duration,
+            restart: false,
+            audioLanguage: download.audioLanguage
+        )
         guard await (try? client.reportProgress(file: download.fileID, report)) != nil else { return }
         // Only if nothing newer came while it was on its way.
         if self.download(download.id)?.position == download.position {

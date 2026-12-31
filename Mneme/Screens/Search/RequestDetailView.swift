@@ -97,6 +97,10 @@ struct RequestDetailView: View {
                 .font(.title3.bold())
             Text("Asked for \(Self.when(current.createdAt))")
                 .foregroundStyle(.secondary)
+            if let reason = current.waitsBecause {
+                Text(reason)
+                    .foregroundStyle(.secondary)
+            }
             HStack(spacing: 18) {
                 HeroActionButton(title: "Take Back", systemImage: "xmark.circle", isProminent: false) {
                     confirmsTakeBack = true

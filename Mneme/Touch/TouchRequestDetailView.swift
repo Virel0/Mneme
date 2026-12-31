@@ -119,6 +119,10 @@ struct TouchRequestDetailView: View {
                 .font(.headline)
             Text("Asked for \(RequestDetailView.when(current.createdAt))")
                 .foregroundStyle(.secondary)
+            if let reason = current.waitsBecause {
+                Text(reason)
+                    .foregroundStyle(.secondary)
+            }
 
             VStack(spacing: 10) {
                 if current.kind == "series" {

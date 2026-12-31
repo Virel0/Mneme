@@ -34,6 +34,11 @@ extension PlayerSession {
         isConverted ? convertedAudio : engine?.activeAudioTrackIndex
     }
 
+    /// The language of the audio playing, as the file names it.
+    var audioLanguage: String? {
+        audioTracks.first { $0.id == activeAudio }?.language
+    }
+
     func selectAudio(_ track: TrackInfo) {
         if isConverted {
             guard track.id != convertedAudio else { return }
@@ -60,7 +65,7 @@ extension PlayerSession {
         guard let play, let url = client.url(for: play.streamUrl) else { return }
         // The track chosen, not the one still up: told the one being
         // replaced, Melete opened the next episode with that.
-        rememberChoice(audioLanguage: audioTracks.first { $0.id == activeAudio }?.language, subtitle: track?.track)
+        rememberChoice(audioLanguage: audioLanguage, subtitle: track?.track)
         // A picture track over a conversion that hasn't drawn it in, or a
         // change from the one it has: the stream has to be chosen again.
         let picture = pictureTrack(track?.track)
