@@ -29,6 +29,8 @@ struct TouchProfilesView: View {
     @State
     private var choosesPicture = false
     @State
+    private var showsReplay = false
+    @State
     private var confirmsSignOut = false
 
     var body: some View {
@@ -42,6 +44,12 @@ struct TouchProfilesView: View {
 
                 Section {
                     if sessions.current != nil {
+                        Button {
+                            showsReplay = true
+                        } label: {
+                            Label("Your Replay", systemImage: "sparkles")
+                        }
+
                         Button {
                             choosesPicture = true
                         } label: {
@@ -99,6 +107,16 @@ struct TouchProfilesView: View {
                             Button(role: .cancel) {
                                 isAddingProfile = false
                             }
+                        }
+                    }
+            }
+        }
+        .fullScreenCover(isPresented: $showsReplay) {
+            TouchStack {
+                ReplayView(year: nil)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(role: .close) { showsReplay = false }
                         }
                     }
             }
