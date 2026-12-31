@@ -194,6 +194,24 @@ public struct QuickConnectApproved: Codable, Sendable {
     public let deviceName: String
 }
 
+/// A device that gave this user's name when it asked for a code, waiting to
+/// be let in (Melete 0.17).
+public struct WaitingDevice: Codable, Hashable, Identifiable, Sendable {
+    /// The code it shows, to compare with its screen and to answer it by.
+    public let code: String
+    public let deviceName: String
+    /// The address it asked from.
+    public let address: String
+    /// Unix seconds.
+    public let askedAt: Int
+    /// When its code runs out, in Unix seconds.
+    public let expiresAt: Int
+
+    public var id: String {
+        code
+    }
+}
+
 public extension MeleteClient {
 
     /// What is in a file. Probes it on the spot if Melete has not yet.
@@ -239,5 +257,17 @@ public extension MeleteClient {
     /// Signs the device showing the code in as this user.
     func approveQuickConnect(code: String) async throws(MeleteError) -> QuickConnectApproved {
         try await send(Endpoint(.post, "api/v1/auth/quick-connect/approve", json: QuickConnectApproveRequest(code: code)))
+    }
+
+    /// The devices waiting for this user, newest first, three at most
+    /// (Melete 0.17). The event stream's `sign_in` sends the same list.
+    func waitingDevices() async throws(MeleteError) -> [WaitingDevice] {
+        try await send(Endpoint(.get, "api/v1/auth/quick-connect/waiting"))
+    }
+
+    /// Turns a waiting device away: its code stops working, and nothing more
+    /// from its address is shown to this user for an hour.
+    func refuseQuickConnect(code: String) async throws(MeleteError) -> QuickConnectApproved {
+        try await send(Endpoint(.post, "api/v1/auth/quick-connect/refuse", json: QuickConnectApproveRequest(code: code)))
     }
 }

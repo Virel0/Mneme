@@ -59,6 +59,9 @@ struct WatchPage: View {
                     HeroBillboard(picks: sections.picks, open: router.open, play: router.play)
                         .padding(.top, HeroLayout.top)
                 }
+                if kind == .home {
+                    WaitingDeviceNotice()
+                }
 
                 // Home's watch parties come after its first row.
                 ForEach(sections.rows.prefix(1)) { row in

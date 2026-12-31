@@ -80,6 +80,10 @@ struct TouchWatchPage: View {
                 becauseYouWatched: library.becauseYouWatched
             )
 
+            if kind == .home {
+                WaitingDeviceNotice()
+            }
+
             if !sections.picks.isEmpty {
                 TouchHero(picks: sections.picks)
             }

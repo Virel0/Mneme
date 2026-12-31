@@ -173,7 +173,7 @@ private struct SignInView: View {
                     usesPassword = false
                 }
             } else {
-                Text("In Melete on a phone or computer, open Your account, then Quick Connect, and enter this code.")
+                Text("On a phone or computer signed in to Melete, choose Sign in a device, and enter this code.")
                     .fixedSize(horizontal: false, vertical: true)
 
                 Group {
@@ -188,6 +188,24 @@ private struct SignInView: View {
                     }
                 }
                 .frame(height: Self.codeSize * 1.45)
+
+                if SignInModel.asksByName(version: version) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(
+                            model.askedUsername == nil
+                                ? "Or give your username, and approve this device where you're signed in, without typing the code. At home only."
+                                : "Look on a device where you're signed in. The code works too."
+                        )
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        TextField("Username", text: $username)
+                            .textContentType(.username)
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.never)
+                            .onSubmit { Task { await model.ask(username, server: server) } }
+                    }
+                }
 
                 Button("Sign in with a password") {
                     usesPassword = true
