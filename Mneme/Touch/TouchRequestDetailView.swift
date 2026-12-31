@@ -290,7 +290,7 @@ private struct TouchSeasonGrid: View {
         ) {
             ForEach(seasons, id: \.season) { season in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(season.season == 0 ? "Specials" : "Season \(season.season)")
+                    Text(season.displayTitle)
                         .font(.subheadline.bold())
                     Text(SeasonGrid.line(season))
                         .font(.caption)
