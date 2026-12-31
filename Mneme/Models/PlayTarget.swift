@@ -154,6 +154,13 @@ extension SeasonSummary {
     }
 }
 
+extension RequestSeason {
+
+    var displayTitle: String {
+        name ?? (season == 0 ? "Specials" : "Season \(season)")
+    }
+}
+
 extension WatchHomeItem.Progress {
 
     /// There is a place to resume from.
