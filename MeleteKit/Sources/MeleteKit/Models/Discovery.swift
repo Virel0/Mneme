@@ -185,6 +185,9 @@ public struct ServerDownload: Codable, Hashable, Sendable, Identifiable {
 public struct RequestSeason: Codable, Hashable, Sendable {
     /// 0 is specials.
     public let season: Int
+    /// What the order the series follows calls it, such as an arc's name; nil
+    /// when that is only its number, and from a server older than the field.
+    public let name: String?
     /// Whether it is looked for, whoever asked for it.
     public let monitored: Bool
     /// Episodes TMDB lists that have aired; nil when not known.

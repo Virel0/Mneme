@@ -59,7 +59,7 @@ struct SeasonGrid: View {
         ) {
             ForEach(seasons, id: \.season) { season in
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(season.season == 0 ? "Specials" : "Season \(season.season)")
+                    Text(season.displayTitle)
                         .font(.callout.bold())
                     Text(Self.line(season))
                         .font(.caption)
