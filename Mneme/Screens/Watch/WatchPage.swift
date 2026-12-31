@@ -61,6 +61,7 @@ struct WatchPage: View {
                 }
                 if kind == .home {
                     WaitingDeviceNotice()
+                    ReplayNotice()
                 }
 
                 // Home's watch parties come after its first row.

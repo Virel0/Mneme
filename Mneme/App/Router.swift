@@ -18,6 +18,8 @@ enum Route: Hashable {
     case person(Int)
     case collection(TitleCollection)
     case collections
+    /// The yearly Replay of a year, or of the latest.
+    case replay(Int?)
 }
 
 /// The signed-in app's navigation: one stack over the tabs, so a title's
@@ -80,6 +82,11 @@ final class Router {
     func allCollections() {
         pressedTile = nil
         path.append(.collections)
+    }
+
+    func replay(_ year: Int?) {
+        pressedTile = nil
+        path.append(.replay(year))
     }
 
     private static let curtainFall: TimeInterval = 0.35

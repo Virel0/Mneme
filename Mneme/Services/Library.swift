@@ -49,6 +49,8 @@ final class Library {
     let parties: WatchParties
     /// The devices waiting to be signed in as this person.
     let devices: DeviceSignIns
+    /// Whether the year's Replay is news.
+    let replay: ReplayNews
     /// Where this person's home is kept between launches.
     private let homeCache: URL?
 
@@ -162,6 +164,7 @@ final class Library {
         devices = DeviceSignIns(client: client)
         let name = SHA256.hash(data: Data(sessionID.utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()
         sessionName = name
+        replay = ReplayNews(client: client, sessionName: name)
         homeCache = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
             .appending(path: "home-\(name).json")
     }
@@ -193,6 +196,7 @@ final class Library {
                 Task { await loadBecauseYouWatched(from: home) }
             }
             Task { await loadPlaybackSettings() }
+            Task { await replay.check() }
             watching = Set(
                 home.rows
                     .filter(\.key.isWatching)

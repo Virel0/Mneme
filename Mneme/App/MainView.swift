@@ -99,6 +99,8 @@ struct MainView: View {
                     CollectionView(place: collection)
                 case .collections:
                     CollectionsView()
+                case let .replay(year):
+                    ReplayView(year: year)
                 }
             }
         }
