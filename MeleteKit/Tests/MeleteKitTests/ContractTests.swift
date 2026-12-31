@@ -200,6 +200,11 @@ struct ContractTests {
         ("ReplayTitle", ReplayTitle.self, []),
         // Music's cards aren't in the watching story.
         ("YearReplay", YearReplay.self, ["music", "listening_age"]),
+        // The hours of the week aren't drawn.
+        ("WatchStats", WatchStats.self, ["week"]),
+        ("RankingList", RankingList.self, []),
+        ("UnrankedList", UnrankedList.self, []),
+        ("RankingStep", RankingStep.self, []),
         (
             "Request",
             MediaRequest.self,

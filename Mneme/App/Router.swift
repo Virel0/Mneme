@@ -20,6 +20,10 @@ enum Route: Hashable {
     case collections
     /// The yearly Replay of a year, or of the latest.
     case replay(Int?)
+    /// What was watched, in figures.
+    case stats
+    /// What was finished of a kind, in the viewer's own order.
+    case ranking(WatchedKind)
 }
 
 /// The signed-in app's navigation: one stack over the tabs, so a title's
@@ -87,6 +91,16 @@ final class Router {
     func replay(_ year: Int?) {
         pressedTile = nil
         path.append(.replay(year))
+    }
+
+    func stats() {
+        pressedTile = nil
+        path.append(.stats)
+    }
+
+    func ranking(_ kind: WatchedKind) {
+        pressedTile = nil
+        path.append(.ranking(kind))
     }
 
     private static let curtainFall: TimeInterval = 0.35
