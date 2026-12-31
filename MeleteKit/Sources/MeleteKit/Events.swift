@@ -20,7 +20,7 @@ public struct ServerEvent: Sendable, Equatable {
     }
 }
 
-/// Reads Server-Sent Events a line at a time.
+/// Reads Server-Sent Events as they come.
 ///
 /// A message is its `event:` and `data:` lines up to a blank line; several
 /// `data:` lines join with newlines; lines starting with `:` are keep-alive
@@ -29,8 +29,32 @@ public struct EventStreamParser: Sendable {
 
     private var name = "message"
     private var data: [String] = []
+    /// The line being read, without its end.
+    private var line: [UInt8] = []
+    private var lastWasReturn = false
 
     public init() {}
+
+    /// Takes one byte of the stream, and returns the message it completes, if
+    /// it does. A line ends with LF, CRLF or CR.
+    ///
+    /// Fed bytes rather than `URLSession`'s `lines`, which leave out the
+    /// blank ones: without the blank line that ends it, no message was ever
+    /// complete.
+    public mutating func feed(_ byte: UInt8) -> ServerEvent? {
+        defer { lastWasReturn = byte == UInt8(ascii: "\r") }
+        switch byte {
+        case UInt8(ascii: "\n") where lastWasReturn:
+            // The second half of a CRLF, whose line has been taken.
+            return nil
+        case UInt8(ascii: "\n"), UInt8(ascii: "\r"):
+            defer { line.removeAll(keepingCapacity: true) }
+            return feed(String(decoding: line, as: UTF8.self))
+        default:
+            line.append(byte)
+            return nil
+        }
+    }
 
     /// Takes one line, without its newline, and returns the message it
     /// completes, if it does.
@@ -114,8 +138,8 @@ public extension MeleteClient {
         }
 
         var parser = EventStreamParser()
-        for try await line in bytes.lines {
-            if let event = parser.feed(line) {
+        for try await byte in bytes {
+            if let event = parser.feed(byte) {
                 continuation.yield(event)
             }
         }
