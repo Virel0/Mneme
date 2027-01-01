@@ -57,6 +57,8 @@ struct ContractTests {
         ("SecondFactorNeeded", SecondFactorNeeded.self, []),
         ("SecondFactorRequest", SecondFactorRequest.self, []),
         ("QuickConnectRequest", QuickConnectRequest.self, []),
+        ("QuickConnectNamedRequest", QuickConnectRequest.self, []),
+        ("QuickConnectDevice", WaitingDevice.self, []),
         ("QuickConnectCode", QuickConnectCode.self, []),
         ("QuickConnectPoll", QuickConnectPoll.self, []),
         ("AvatarGallery", AvatarGallery.self, []),

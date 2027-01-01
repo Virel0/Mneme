@@ -32,6 +32,25 @@ struct ApproveDeviceView: View {
 
     var body: some View {
         Form {
+            // Ones that gave this username, with no code to type.
+            if !library.devices.shown.isEmpty {
+                Section("Waiting for You") {
+                    ForEach(library.devices.shown) { device in
+                        let answer = library.devices.answer(to: device)
+                        VStack(alignment: .leading, spacing: 14) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(device.deviceName).font(.headline)
+                                Text(answer?.words ?? device.check).font(.callout).foregroundStyle(.secondary)
+                            }
+                            HStack(spacing: 16) {
+                                WaitingDeviceButtons(device: device)
+                            }
+                        }
+                        .padding(.vertical, 6)
+                    }
+                }
+            }
+
             Section {
                 TextField("Code", text: $code)
                     .textInputAutocapitalization(.characters)
@@ -61,6 +80,9 @@ struct ApproveDeviceView: View {
             }
         }
         .navigationTitle("Sign In Another Device")
+        .task {
+            await library.devices.load()
+        }
     }
 
     private func lookUp() {

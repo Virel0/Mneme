@@ -37,6 +37,9 @@ public struct LoginResponse: Codable, Sendable {
 
 public struct QuickConnectRequest: Codable, Sendable {
     public let deviceName: String
+    /// Who is signing in, if known: Melete 0.17 then shows the device to
+    /// them, to approve without typing the code. An older one ignores it.
+    public let username: String?
 }
 
 public struct QuickConnectCode: Codable, Sendable {
@@ -124,8 +127,12 @@ public extension MeleteClient {
         try await send(Endpoint(.get, "api/v1/me"))
     }
 
-    func startQuickConnect(deviceName: String) async throws(MeleteError) -> QuickConnectCode {
-        try await send(Endpoint(.post, "api/v1/auth/quick-connect", json: QuickConnectRequest(deviceName: deviceName)))
+    func startQuickConnect(deviceName: String, username: String? = nil) async throws(MeleteError) -> QuickConnectCode {
+        try await send(Endpoint(
+            .post,
+            "api/v1/auth/quick-connect",
+            json: QuickConnectRequest(deviceName: deviceName, username: username)
+        ))
     }
 
     /// Answers `.waiting` until someone approves the code, then the session,

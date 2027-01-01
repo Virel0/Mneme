@@ -25,6 +25,8 @@ final class SignInModel {
     private(set) var isWorking = false
     private(set) var error: String?
     private(set) var quickConnectCode: String?
+    /// Whose devices were asked to let this one in, once a username is given.
+    private(set) var askedUsername: String?
     /// Set when the password was right and the account has two-factor
     /// sign-in on: the sign-in finishes with a code from the authenticator.
     private(set) var codeChallenge: SecondFactorNeeded?
@@ -84,29 +86,56 @@ final class SignInModel {
     func changeServer() {
         pollTask?.cancel()
         quickConnectCode = nil
+        askedUsername = nil
         error = nil
         step = .address
     }
 
     // MARK: - Quick Connect
 
-    private func startQuickConnect(server: URL) {
+    private func startQuickConnect(server: URL, with code: QuickConnectCode? = nil) {
         pollTask?.cancel()
         pollTask = Task { [weak self] in
-            await self?.runQuickConnect(server: server)
+            await self?.runQuickConnect(server: server, first: code)
+        }
+    }
+
+    /// Whether the server can ask someone by name to let this device in.
+    static func asksByName(version: String) -> Bool {
+        version.compare("0.17", options: .numeric) != .orderedAscending
+    }
+
+    /// Asks for a code that also shows this device to the person named,
+    /// where they're signed in. The code on screen stays if that fails.
+    func ask(_ username: String, server: URL) async {
+        let username = username.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !username.isEmpty, username != askedUsername else { return }
+        error = nil
+        do {
+            let code = try await MeleteClient(baseURL: server).startQuickConnect(deviceName: Self.deviceName, username: username)
+            askedUsername = username
+            startQuickConnect(server: server, with: code)
+        } catch {
+            self.error = error.localizedDescription
         }
     }
 
     /// Shows a code, asks every few seconds whether it was approved, and
     /// starts a new code whenever one runs out, for as long as this screen is
     /// up.
-    private func runQuickConnect(server: URL) async {
+    private func runQuickConnect(server: URL, first: QuickConnectCode?) async {
         let client = MeleteClient(baseURL: server)
+        var first = first
 
         while Task.isCancelled == false {
             let code: QuickConnectCode
             do {
-                code = try await client.startQuickConnect(deviceName: Self.deviceName)
+                if let given = first {
+                    code = given
+                    first = nil
+                } else {
+                    code = try await client.startQuickConnect(deviceName: Self.deviceName, username: askedUsername)
+                }
             } catch {
                 quickConnectCode = nil
                 return
