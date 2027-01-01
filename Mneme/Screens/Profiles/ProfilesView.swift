@@ -18,6 +18,8 @@ struct ProfilesView: View {
     private var sessions
     @Environment(Library.self)
     private var library
+    @Environment(Router.self)
+    private var router
     @Environment(\.dismiss)
     private var dismiss
 
@@ -64,6 +66,11 @@ struct ProfilesView: View {
                     }
 
                     if let current = sessions.current {
+                        HeroActionButton(title: "Your Replay", systemImage: "sparkles", isProminent: false) {
+                            dismiss()
+                            router.replay(nil)
+                        }
+
                         HeroActionButton(title: "Change Picture", systemImage: "person.crop.square", isProminent: false) {
                             choosesPicture = true
                         }

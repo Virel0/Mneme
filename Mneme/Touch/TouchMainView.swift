@@ -121,7 +121,7 @@ enum TouchTab: Hashable {
 
 /// One tab's navigation, with a router of its own: a title opened in one tab
 /// stays in that tab when another is chosen.
-private struct TouchStack<Root: View>: View {
+struct TouchStack<Root: View>: View {
 
     @State
     private var router = Router()
@@ -147,6 +147,8 @@ private struct TouchStack<Root: View>: View {
                         TouchCollectionView(place: collection)
                     case .collections:
                         TouchCollectionsView()
+                    case let .replay(year):
+                        ReplayView(year: year)
                     }
                 }
         }

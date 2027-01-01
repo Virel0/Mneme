@@ -196,6 +196,10 @@ struct ContractTests {
             ]
         ),
         ("RequestChange", RequestChange.self, []),
+        ("BriefTitle", BriefTitle.self, []),
+        ("ReplayTitle", ReplayTitle.self, []),
+        // Music's cards aren't in the watching story.
+        ("YearReplay", YearReplay.self, ["music", "listening_age"]),
         (
             "Request",
             MediaRequest.self,

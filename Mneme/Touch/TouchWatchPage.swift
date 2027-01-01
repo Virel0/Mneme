@@ -87,6 +87,9 @@ struct TouchWatchPage: View {
             if !sections.picks.isEmpty {
                 TouchHero(picks: sections.picks)
             }
+            if kind == .home {
+                ReplayNotice()
+            }
 
             // Watch parties after the first row, Continue Watching.
             ForEach(sections.rows.prefix(1)) { tileRow($0) }
