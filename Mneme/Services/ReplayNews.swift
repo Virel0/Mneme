@@ -35,10 +35,19 @@ final class ReplayNews {
     /// Asks once for each year's story; a server without one is asked again
     /// with the next load of Home.
     func check() async {
-        guard let news = ReplaySeason.news(), asked != news, UserDefaults.standard.integer(forKey: seenKey) < news else { return }
+        guard let news = ReplaySeason.news() else {
+            year = nil
+            return
+        }
+        guard asked != news, !isSeen(news) else { return }
         guard let story = try? await client.replay(year: news, clock: ViewingClock(replayOf: news)) else { return }
         asked = news
-        year = story.cards.isEmpty ? nil : news
+        // It may have been opened from Profiles while this was asked.
+        year = story.cards.isEmpty || isSeen(news) ? nil : news
+    }
+
+    private func isSeen(_ year: Int) -> Bool {
+        UserDefaults.standard.integer(forKey: seenKey) >= year
     }
 
     /// Opened, or put away.

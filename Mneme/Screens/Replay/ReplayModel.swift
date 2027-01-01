@@ -20,8 +20,8 @@ final class ReplayModel {
     enum State {
         case loading
         case failed(MeleteError)
-        /// Nothing to tell, and why.
-        case empty(String)
+        /// Nothing to tell of the year, if it got that far, and why.
+        case empty(Int?, String)
         case story(YearReplay)
     }
 
@@ -32,12 +32,12 @@ final class ReplayModel {
     var isPlaying = false
     private(set) var guessed: BriefTitle?
 
-    /// The years to look back at, latest first.
-    var years: [Int] {
-        guard case let .story(story) = state else { return [] }
-        let latest = ReplaySeason.latest()
-        return story.years.filter { $0 <= latest }.reversed()
-    }
+    /// The years to look back at, latest first. Some may hold too little for
+    /// a story.
+    private(set) var years: [Int] = []
+    /// The year last asked for, to ask again after a failure; nil for the
+    /// latest.
+    private(set) var asked: Int?
 
     var card: ReplayCard? {
         cards.indices.contains(at) ? cards[at] : nil
@@ -52,15 +52,22 @@ final class ReplayModel {
     func load(_ year: Int?, with client: MeleteClient) async {
         state = .loading
         isPlaying = false
+        asked = year
         let latest = ReplaySeason.latest()
+        let first = year ?? latest
         do {
-            var story = try await Self.story(year ?? latest, client)
-            if year == nil, story.cards.isEmpty, let other = story.years.last(where: { $0 <= latest }), other != story.year {
-                story = try await Self.story(other, client)
+            var story = try await Self.story(first, client)
+            var cards = ReplayCard.cards(of: story)
+            years = story.years.filter { $0 <= latest }.reversed()
+            if year == nil {
+                // A year is listed with anything in it, a story or not.
+                for other in years where cards.isEmpty && other != first {
+                    story = try await Self.story(other, client)
+                    cards = ReplayCard.cards(of: story)
+                }
             }
-            let cards = ReplayCard.cards(of: story)
             guard !cards.isEmpty else {
-                state = .empty("There isn't enough in \(story.year) for a Replay yet: it takes an hour of anything you watch here.")
+                state = .empty(first, "There isn't enough in \(first) for a Replay yet: it takes an hour of anything you watch here.")
                 return
             }
             self.cards = cards
@@ -68,7 +75,7 @@ final class ReplayModel {
             guessed = nil
             state = .story(story)
         } catch .notFound {
-            state = .empty("Replay needs Melete 0.17 or later on your server.")
+            state = .empty(nil, "Replay needs Melete 0.17 or later on your server.")
         } catch {
             state = .failed(error)
         }

@@ -40,10 +40,14 @@ struct ReplayView: View {
                 LoadingMark()
             case let .failed(error):
                 FailureView(title: "Couldn't load your Replay", error: error) {
-                    Task { await load(year) }
+                    Task { await load(model.asked) }
                 }
-            case let .empty(message):
-                ArtPage(art: "ArtNoMatches", title: "Your Replay", message: message)
+            case let .empty(year, message):
+                ArtPage(art: "ArtNoMatches", title: "Your Replay", message: message) {
+                    #if os(tvOS)
+                    yearMenu(at: year)
+                    #endif
+                }
             case let .story(story):
                 if let card = model.card {
                     stage(card, of: story)
@@ -57,15 +61,38 @@ struct ReplayView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
-            if case let .story(story) = model.state, model.years.count > 1 {
+            if let shown, hasOtherYears(than: shown) {
                 ToolbarItem(placement: .topBarTrailing) {
-                    YearMenu(years: model.years, current: story.year) { year in
-                        Task { await load(year) }
-                    }
+                    yearMenu(at: shown)
                 }
             }
         }
         #endif
+    }
+
+    #if os(iOS)
+    /// The year on show, with a story or without.
+    private var shown: Int? {
+        switch model.state {
+        case let .story(story): story.year
+        case let .empty(year, _): year
+        case .loading, .failed: nil
+        }
+    }
+    #endif
+
+    private func hasOtherYears(than year: Int) -> Bool {
+        model.years.contains { $0 != year }
+    }
+
+    /// The years to look back at, while there is another.
+    @ViewBuilder
+    private func yearMenu(at year: Int?) -> some View {
+        if let year, hasOtherYears(than: year) {
+            YearMenu(years: model.years, current: year) { year in
+                Task { await load(year) }
+            }
+        }
     }
 
     /// The old words go before the new ones come, so they are never read
@@ -178,9 +205,7 @@ struct ReplayView: View {
             ) { model.isPlaying.toggle() }
                 .focused($focus, equals: .play)
             #if os(tvOS)
-            YearMenu(years: model.years, current: story.year) { year in
-                Task { await load(year) }
-            }
+            yearMenu(at: story.year)
             #endif
         }
         .focusSection()
@@ -193,9 +218,16 @@ private struct TurnsByTouch: ViewModifier {
 
     let model: ReplayModel
 
+    #if os(iOS)
+    /// The card's own: in a window it is narrower than the screen.
+    @State
+    private var width: CGFloat = 0
+    #endif
+
     func body(content: Content) -> some View {
         #if os(iOS)
         content
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .contentShape(Rectangle())
             .gesture(tap.exclusively(before: swipe))
         #else
@@ -205,7 +237,7 @@ private struct TurnsByTouch: ViewModifier {
 
     #if os(iOS)
     private var tap: some Gesture {
-        SpatialTapGesture().onEnded { turn(isBack: $0.location.x < UIScreen.main.bounds.width * 0.35) }
+        SpatialTapGesture().onEnded { turn(isBack: $0.location.x < width * 0.35) }
     }
 
     private var swipe: some Gesture {
@@ -225,7 +257,6 @@ private struct TurnsByTouch: ViewModifier {
     #endif
 }
 
-/// The years to look back at, while there is more than one.
 private struct YearMenu: View {
 
     let years: [Int]
@@ -233,17 +264,15 @@ private struct YearMenu: View {
     let choose: (Int) -> Void
 
     var body: some View {
-        if years.count > 1 {
-            Menu {
-                ForEach(years, id: \.self) { year in
-                    Button(String(year)) { choose(year) }
-                }
-            } label: {
-                Label(String(current), systemImage: "calendar")
-                    .labelStyle(.titleAndIcon)
+        Menu {
+            ForEach(years, id: \.self) { year in
+                Button(String(year)) { choose(year) }
             }
-            .accessibilityLabel("Year, \(String(current))")
+        } label: {
+            Label(String(current), systemImage: "calendar")
+                .labelStyle(.titleAndIcon)
         }
+        .accessibilityLabel("Year, \(String(current))")
     }
 }
 
