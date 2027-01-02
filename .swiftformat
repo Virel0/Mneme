@@ -52,4 +52,4 @@
     melete/, \
     .build/
 
---header "\nMneme is free software: you can redistribute it and/or modify it under the\nterms of the GNU General Public License as published by the Free Software\nFoundation, either version 3 of the License, or (at your option) any later\nversion. See LICENSE.md.\n\nCopyright (c) {year} Mneme contributors\n"
+--header "\nMneme is free software: you can redistribute it and/or modify it under the\nterms of the GNU General Public License as published by the Free Software\nFoundation, either version 3 of the License, or (at your option) any later\nversion. See LICENSE.md.\n\nCopyright (c) 2026 Mneme contributors\n"
